@@ -380,7 +380,7 @@ export function SentencePicture({ task, revealed, locked, onAnswer, onHint }: Ta
         <HintButton
           onClick={() => {
             onHint();
-            if (hints === 0 && audio.getVoiceStatus() === "ready") void audio.say(`sentence.${task.sentenceId}`);
+            if (hints === 0 && audio.getVoiceStatus() === "ready") void audio.say(task.audioKey);
             else eliminate();
             setHints(hints + 1);
           }}

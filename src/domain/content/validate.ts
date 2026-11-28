@@ -58,9 +58,17 @@ export function validatePack(pack: ContentPack, knownImages?: Set<string>): Cont
     issues.push(...validateWord(w));
     if (w.image && !images.has(w.image)) issues.push({ id: w.id, message: `unknown_image:${w.image}` });
   }
+  // slovo k obrázku (pro kontrolu vět k obrázku)
+  const imageWord = new Map(pack.words.filter((w) => w.image).map((w) => [w.image!, w.text.toLocaleLowerCase(pack.lang)]));
   for (const s of pack.sentences) {
     dup(`sentence:${s.id}`);
     issues.push(...validateSentence(s, images));
+    if (s.pictureText) {
+      // rozhodující slovo musí být až na konci, jinak dítěti stačí přečíst začátek
+      const last = s.pictureText.replace(/[.!?]$/, "").split(" ").pop()!.toLocaleLowerCase(pack.lang);
+      const expected = imageWord.get(s.image);
+      if (expected && last !== expected) issues.push({ id: s.id, message: `picture_text_must_end_with:${expected}` });
+    }
   }
   for (const st of pack.stories) {
     dup(`story:${st.id}`);

@@ -47,6 +47,8 @@ npm run audio:missing     # seznam chybějících nahrávek (--csv = podklad pro
 - **Velká / malá písmena:** v misi je přepínač Abc → ABC → abc. Volba se pamatuje v profilu a jde nastavit i v rodičovské sekci.
 - **Parťák v misi** (`src/ui/pet/Buddy.tsx`): mazlíček ve svém oblečení sedí v rohu, mluví v bublině, při správné odpovědi se směje a vyletí z něj srdíčka, po 3 správných za sebou tancuje, při chybě povzbudí (nikdy nesmutní), po ťuknutí se zasměje.
 - **Ukončení mise:** potvrzovací okno s tlačítky „Hrát dál“ a „Ano, skončit“.
+- **Věta k obrázku:** v úloze „přečti větu a vyber obrázek“ je rozhodující slovo až na konci věty (`pictureText`, např. „Červenou střechu má dům.“) a rozlišovací obrázky se do věty hodí taky, takže dítě musí dočíst celou větu. Hlídá to validace obsahu i test.
+- **Pochvaly se neusekávají:** další úloha začne až po dohrání pochvaly (nejdéle 3 s navíc).
 - **Chyby bez trestu:** první chyba vede k laskavé výzvě, druhá k ukázání řešení. Mince se nikdy neberou.
 - **Ekonomika:**
   - Každá mise má pevnou odměnu, kterou dítě vidí předem na mapě. Běžná mise dává 20 mincí v prvním světě a v každém dalším o 3 víc (20, 23, 26, 29, 32, 35). Velká mise na konci světa dává 1,5×.

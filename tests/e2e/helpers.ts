@@ -67,15 +67,27 @@ export async function answerWrong(page: Page): Promise<boolean> {
   return true;
 }
 
+/** Po správné odpovědi počká, až přijde další úloha nebo výsledek (pochvala může chvíli znít). */
+export async function waitNextTask(page: Page, prevId: string | null) {
+  await page.waitForFunction(
+    (prev) => {
+      if (document.querySelector('[data-testid="result"]')) return true;
+      const el = document.querySelector('[data-testid="task"]');
+      return !!el && el.getAttribute("data-task-id") !== prev;
+    },
+    prevId,
+    { timeout: 10_000 },
+  );
+}
+
 export async function finishMission(page: Page) {
   for (let i = 0; i < 30; i++) {
     if (await page.getByTestId("result").isVisible().catch(() => false)) return;
     const task = page.getByTestId("task");
     if (await task.isVisible().catch(() => false)) {
-      const id = await task.evaluate((el) => el.outerHTML.length);
+      const id = await task.getAttribute("data-task-id");
       await solveTask(page);
-      await page.waitForTimeout(1500);
-      void id;
+      await waitNextTask(page, id);
     } else await page.waitForTimeout(300);
   }
   await expect(page.getByTestId("result")).toBeVisible();

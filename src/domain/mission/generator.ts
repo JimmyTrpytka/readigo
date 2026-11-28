@@ -10,6 +10,7 @@ import type {
   Topic,
   WordItem,
 } from "../content/types";
+import { sentencePictureKey } from "../content/types";
 import { getLanguage } from "../language";
 import type { ReadingMethod, TextCase, WorldConfig, WorldId } from "../methods/types";
 import { type Rng, pick, shuffle, uniq, weightedSample } from "../util/random";
@@ -361,7 +362,9 @@ function buildSentenceTask(type: TaskType, s: SentenceItem, ctx: GenContext, wor
         id: tid(type),
         type,
         sentenceId: s.id,
-        text: cased(s.text),
+        // slovo z obrázku až na konci → dítě musí dočíst celou větu
+        text: cased(s.pictureText ?? s.text),
+        audioKey: s.pictureText ? sentencePictureKey(s.id) : s.audioKey,
         options: shuffle([s.image, ...s.distractorImages.slice(0, 2)], ctx.rng),
         answer: s.image,
       };

@@ -74,13 +74,14 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
   const voiceReady = audio.getVoiceStatus() === "ready" || (!!task && audio.hasRecording(task.instructionKey));
 
   // pokyn se přečte nahlas při každé nové úloze (dítě ještě nemusí umět číst)
+  const instrTimer = useRef<number | null>(null);
   useEffect(() => {
     if (!task) return;
-    const id = window.setTimeout(() => {
+    const id = (instrTimer.current = window.setTimeout(() => {
       void audio.say(task.instructionKey, { vars: { pet: pet.name } }).then(() => {
         if (task.type === "letter-by-sound") window.setTimeout(() => void audio.say(task.audioKey), 2600);
       });
-    }, 350);
+    }, 350));
     return () => window.clearTimeout(id);
   }, [task, pet.name]);
 
@@ -98,6 +99,8 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
   const onAnswer = useCallback(
     (correct: boolean, subItems?: string[]) => {
       if (locked) return;
+      // dítě odpovědělo dřív, než zazněl pokyn → pokyn už nepouštět (jinak by se pletl s pochvalou)
+      if (instrTimer.current) window.clearTimeout(instrTimer.current);
       const res = answer(run, correct, (tk: Task) => createFollowUp(tk, ctx), subItems);
       if (res.outcome === "correct") {
         setLocked(true);
@@ -109,10 +112,14 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
         void audio.say(key);
         streak.current += 1;
         cheer({ kind: "correct", streak: streak.current, text: pack.instructions[key] });
-        window.setTimeout(() => {
-          setRun(res.run);
-          setLocked(false);
-        }, 1300);
+        // další úloha až po dohrání pochvaly (min. 1,3 s na radost, max. ~3 s navíc)
+        const minWait = new Promise((r) => window.setTimeout(r, 1300));
+        void minWait
+          .then(() => audio.waitIdle(3000))
+          .then(() => {
+            setRun(res.run);
+            setLocked(false);
+          });
       } else if (res.outcome === "retry") {
         audio.effect("retry");
         void audio.say("fb.retry");
@@ -153,7 +160,7 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
           />
         </div>
 
-        <section className="task-card card" key={task.id} data-testid="task" data-solution={solutionFor(task)}>
+        <section className="task-card card" key={task.id} data-testid="task" data-task-id={task.id} data-solution={solutionFor(task)}>
           <header className="instruction">
             {voiceReady && (
               <button

@@ -1,4 +1,4 @@
-import type { ContentPack } from "../domain/content/types";
+import { type ContentPack, sentencePictureKey } from "../domain/content/types";
 import { asciiKey } from "../domain/util/ascii";
 
 /**
@@ -39,7 +39,10 @@ export function buildAudioManifest(pack: ContentPack): AudioEntry[] {
     add({ key: w.audioKey, text: w.text, ttsOk: true });
     for (const s of w.syllables) add({ key: syllableKey(s), text: s, ttsOk: true, note: "slabika, vyslovit plynule" });
   }
-  for (const s of pack.sentences) add({ key: s.audioKey, text: s.text, ttsOk: true });
+  for (const s of pack.sentences) {
+    add({ key: s.audioKey, text: s.text, ttsOk: true });
+    if (s.pictureText) add({ key: sentencePictureKey(s.id), text: s.pictureText, ttsOk: true, note: "věta k obrázku" });
+  }
   for (const st of pack.stories) {
     // za názvem tečka → mluvčí i TTS udělají pauzu mezi názvem a textem
     add({ key: st.audioKey, text: [`${st.title}.`, ...st.sentences].join(" "), ttsOk: true, note: "název, pauza, pak příběh" });

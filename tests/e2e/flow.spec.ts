@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answerWrong, boot, coins, createProfile, finishMission, openNextMission, solveTask } from "./helpers";
+import { answerWrong, boot, coins, createProfile, finishMission, openNextMission, solveTask, waitNextTask } from "./helpers";
 
 test("vertical slice: profil → metoda → mazlíček → mapa → mise → mince → obchod → domeček → reload", async ({ page }) => {
   await boot(page);
@@ -38,8 +38,9 @@ test("chyba vede k laskavé nápovědě, opakovaná chyba ukáže řešení, bez
   // najdi výběrovou úlohu
   for (let i = 0; i < 12; i++) {
     if (await answerWrong(page)) break;
+    const id = await page.getByTestId("task").getAttribute("data-task-id");
     await solveTask(page);
-    await page.waitForTimeout(1500);
+    await waitNextTask(page, id);
   }
   // parťák povzbuzuje v bublině stejnými slovy, jaká zazní, a dá se pohladit
   await expect(page.getByTestId("buddy-bubble")).toHaveText("Skoro. Zkusíme to ještě jednou.");

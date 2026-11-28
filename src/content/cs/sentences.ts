@@ -29,7 +29,7 @@ const s = (
   audioKey: `sentence.${id}`,
 });
 
-export const CS_SENTENCES: SentenceItem[] = [
+const BASE_SENTENCES: SentenceItem[] = [
   s("s01", "Pes má míč.", 2, ["animals", "football"], "pes", ["kocka", "konik"], { index: 0, options: ["Pes", "Les", "Nos"] }),
   s("s02", "Kolo jede na kopec.", 2, ["cars"], "kolo", ["auto", "vlak"], { index: 0, options: ["Kolo", "Koza", "Kosa"] }, [["Na", "kopec", "jede", "kolo"]]),
   s("s03", "Sova sedí na stromě.", 3, ["animals", "nature"], "sova", ["kos", "motyl"], { index: 0, options: ["Sova", "Voda", "Vosa"] }, [["Na", "stromě", "sedí", "sova"]]),
@@ -61,3 +61,39 @@ export const CS_SENTENCES: SentenceItem[] = [
   s("s29", "Dům má červenou střechu.", 4, ["home"], "dum", ["strom", "les"], { index: 0, options: ["Dům", "Duch", "Sum"] }),
   s("s30", "Měsíc svítí v noci.", 4, ["space"], "mesic", ["hvezda", "raketa"], { index: 0, options: ["Měsíc", "Město", "Míč"] }, [["V", "noci", "svítí", "měsíc"]]),
 ];
+
+/** Věty pro úlohu s obrázkem: rozhodující slovo až na konci (viz SentenceItem.pictureText). */
+const PICTURE_TEXT: Record<string, string> = {
+  s01: "S míčem si hraje pes.",
+  s02: "Na kopec jede kolo.",
+  s03: "Na stromě sedí sova.",
+  s04: "Ve vodě plave ryba.",
+  s05: "Trávu jí koza.",
+  s06: "Hustou srst má lama.",
+  s07: "Rychle jede auto.",
+  s08: "Kouzelnou hůlku má víla.",
+  s09: "K Měsíci letí raketa.",
+  s10: "Mléko pije kočka.",
+  s11: "Velkou hřívu má lev.",
+  s12: "Nad lesem letí drak.",
+  s13: "Na stole leží banán.",
+  s14: "Na kytce sedí vosa.",
+  s15: "Barevná křídla má motýl.",
+  s16: "Do města jede vlak.",
+  s17: "Dlouhý krk má žirafa.",
+  s18: "Po louce běží koník.",
+  s19: "Nové šaty má panenka.",
+  s20: "Do branky letí míč.",
+  s21: "Na nebi svítí hvězda.",
+  s22: "Dlouhý ocas má dinosaurus.",
+  s23: "V dílně visí pila.",
+  s24: "Až do mraků sahá hora.",
+  s25: "Ze zlata je koruna.",
+  s26: "Na noze je bota.",
+  s27: "Na stromě zpívá kos.",
+  s28: "Pět prstů má ruka.",
+  s29: "Červenou střechu má dům.",
+  s30: "V noci svítí měsíc.",
+};
+
+export const CS_SENTENCES: SentenceItem[] = BASE_SENTENCES.map((x) => ({ ...x, pictureText: PICTURE_TEXT[x.id] }));

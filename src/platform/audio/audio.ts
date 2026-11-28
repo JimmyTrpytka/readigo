@@ -144,6 +144,18 @@ export class AudioService {
     return this.speak(text);
   }
 
+  /**
+   * Počká, až dozní právě přehrávaná nahrávka nebo TTS (nejdéle maxMs),
+   * aby další úloha neusekla pochvalu.
+   */
+  async waitIdle(maxMs = 3000): Promise<void> {
+    const start = Date.now();
+    const busy = () =>
+      (this.current && !this.current.paused && !this.current.ended) ||
+      (typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking);
+    while (busy() && Date.now() - start < maxMs) await new Promise((r) => setTimeout(r, 100));
+  }
+
   /** Přímé vyslovení dynamického textu (např. slovo, které mazlíček čte). */
   speak(text: string): SayResult {
     if (!this.settings.voice) return "muted";

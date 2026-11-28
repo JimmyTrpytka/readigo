@@ -83,6 +83,8 @@ export interface SentencePictureTask extends TaskBase {
   type: "sentence-picture";
   sentenceId: string;
   text: string;
+  /** Audio klíč přesně té věty, která je na obrazovce. */
+  audioKey: string;
   options: string[];
   answer: string;
 }

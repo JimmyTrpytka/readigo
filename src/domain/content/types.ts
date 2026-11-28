@@ -47,6 +47,11 @@ export interface WordItem {
   custom?: boolean;
 }
 
+/** Audio klíč varianty věty pro úlohu s obrázkem. */
+export function sentencePictureKey(sentenceId: string): string {
+  return `sentence.${sentenceId}.pic`;
+}
+
 export interface SentenceItem {
   id: string;
   kind: "sentence";
@@ -60,6 +65,12 @@ export interface SentenceItem {
   topics: Topic[];
   /** Obrázek, který větu jednoznačně ilustruje (id z WORD_ART). */
   image: string;
+  /**
+   * Varianta věty pro úlohu „přečti větu a vyber obrázek“: slovo z obrázku je
+   * až NA KONCI (např. „Červenou střechu má dům.“), aby dítě muselo dočíst celou
+   * větu a nestačilo mu první slovo. Poslední slovo = slovo obrázku (kontroluje validace).
+   */
+  pictureText?: string;
   /** Obrázky, které k větě NEPATŘÍ (rozlišovače). */
   distractorImages: string[];
   /** Index slova, které se vynechá při doplňování, a nabídka. */
