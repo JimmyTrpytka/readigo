@@ -8,6 +8,8 @@ Kompletní seznam nahrávek je v souboru [`seznam-nahravek.csv`](seznam-nahravek
 
 Pro začátek stačí 13 pokynů, které dítěti říkají, co má v úloze udělat ([`prvni-vlna-pokyny.csv`](prvni-vlna-pokyny.csv), asi 2 kredity). Zní u každé úlohy, takže je dítě slyší nejčastěji. Všechno ostatní zatím čte hlas zařízení a půjde doplnit kdykoli později.
 
+**Zvolený hlas:** Liza (Higgsfield, Text to Speech V2, engine ElevenLabs). Hotové a zapojené nahrávky: `instr.build_syllables`, `instr.word_to_picture`, `instr.picture_to_word`. Zapojení dalších souborů: `scripts/audio-import.sh cs <klíč>=<soubor.mp3> …`. Skript ořízne ticho, srovná hlasitost a zapíše soubor do `index.json`.
+
 ## 1. Jaký hlas hledáme
 
 - **Jeden hlas pro celou hru.** Dítě si na něj zvykne jako na průvodce.

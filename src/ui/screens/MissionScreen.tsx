@@ -69,7 +69,8 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
     world.syllableSeparators === "always" || (world.syllableSeparators === "fading" && node < Math.ceil(world.levels.length / 2));
   const task = currentTask(run);
   const finished = isFinished(run);
-  const voiceReady = audio.getVoiceStatus() === "ready";
+  // pokyn zazní, když je nahrávka, nebo když zařízení má český hlas
+  const voiceReady = audio.getVoiceStatus() === "ready" || (!!task && audio.hasRecording(task.instructionKey));
 
   // pokyn se přečte nahlas při každé nové úloze (dítě ještě nemusí umět číst)
   useEffect(() => {

@@ -1,1 +1,5 @@
-[]
+[
+  "instr.build_syllables",
+  "instr.picture_to_word",
+  "instr.word_to_picture"
+]

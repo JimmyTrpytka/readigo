@@ -124,7 +124,9 @@ export class AudioService {
   async say(key: string, opts: { vars?: Record<string, string>; fallbackText?: string } = {}): Promise<SayResult> {
     if (!this.settings.voice) return "muted";
     this.stop();
-    if (this.recordings.has(key) && !opts.vars) {
+    // Nahrávka má přednost; jen věta s dosazovaným jménem ({pet}) musí jít přes TTS.
+    const needsVars = !!opts.vars && !!this.entries.get(key)?.text.includes("{");
+    if (this.recordings.has(key) && !needsVars) {
       try {
         const audio = new Audio(`${import.meta.env.BASE_URL}audio/${this.lang}/${key}.mp3`);
         this.current = audio;
