@@ -53,7 +53,7 @@ npm run audio:missing     # seznam chybějících nahrávek (--csv = podklad pro
   - Opakovaná mise dává mince jen za úlohy.
   - Denní strop mincí nastavuje rodič (150 / 300 / 500 / bez limitu, výchozí 300). Po jeho dosažení dítě místo mincí vidí hvězdičky a vlídné vysvětlení. Na výsledku mise vidí, kolik mincí dnes už získalo.
   - Nákup je atomický (transakce IndexedDB) a zůstatek nikdy neklesne pod nulu.
-- **Obchod:** 52 předmětů v 6 kategoriích za 5–100 mincí. Oblečky jsou rozdělené podle místa: hlava, obličej, krk, tělo, záda (kresby druhé vlny v `src/art/wearables.tsx`, na mazlíčkovi i v obchodě ze stejné kresby). Jídlo se spotřebovává, ostatní věci má dítě natrvalo.
+- **Obchod:** záložky i skupiny oblečků mají obrázky, aby se vyznaly i děti, které ještě nečtou. 52 předmětů v 6 kategoriích za 5–100 mincí. Oblečky jsou rozdělené podle místa: hlava, obličej, krk, tělo, záda (kresby druhé vlny v `src/art/wearables.tsx`, na mazlíčkovi i v obchodě ze stejné kresby). Jídlo se spotřebovává, ostatní věci má dítě natrvalo.
 - **Další zvířátka:** v obchodě jsou za 150–300 mincí (každý druh jednou, `src/domain/pet/collection.ts`). Všechna bydlí v domečku, ťuknutím na kamaráda se z něj stane parťák, který chodí na mise.
 - **Domeček:**
   - Péče o mazlíčka: krmení, hraní, pohlazení, oblékání a zařizování pokojíku (koberec je pod celým mazlíčkem).
@@ -121,6 +121,8 @@ Formát unese rozšíření na 100 slov, 60 vět a 15 příběhů bez úprav kó
 Vlastní slova přidává rodič v aplikaci (Pro rodiče → Slovníček). Mohou být i bez obrázku, pak se zobrazují jen textově.
 
 ## Zvuk a nahrávky
+
+Zadání pro namluvení (Higgsfield / mluvčí) je v [`docs/nahravky/ZADANI.md`](docs/nahravky/ZADANI.md), seznam všech nahrávek v `docs/nahravky/seznam-nahravek.csv` (`npm run audio:missing -- --brief`).
 
 Veškerý zvuk se volá klíčem, například `word.kolo`, `syllable.ko`, `instr.build_syllables` nebo `letter.m.sound`. Úplný seznam klíčů je v `src/audio/manifest.ts`.
 

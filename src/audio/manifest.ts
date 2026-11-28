@@ -41,10 +41,12 @@ export function buildAudioManifest(pack: ContentPack): AudioEntry[] {
   }
   for (const s of pack.sentences) add({ key: s.audioKey, text: s.text, ttsOk: true });
   for (const st of pack.stories) {
-    add({ key: st.audioKey, text: [st.title, ...st.sentences].join(" "), ttsOk: true });
+    // za názvem tečka → mluvčí i TTS udělají pauzu mezi názvem a textem
+    add({ key: st.audioKey, text: [`${st.title}.`, ...st.sentences].join(" "), ttsOk: true, note: "název, pauza, pak příběh" });
     for (const q of st.questions) add({ key: q.audioKey, text: q.question, ttsOk: true });
   }
-  for (const ch of pack.chapters) add({ key: ch.audioKey, text: [ch.title, ...ch.sentences].join(" "), ttsOk: true });
+  for (const ch of pack.chapters)
+    add({ key: ch.audioKey, text: [`${ch.title}.`, ...ch.sentences].join(" "), ttsOk: true, note: "název, pauza, pak kapitola" });
   for (const l of pack.letters) {
     add({ key: l.audioKeys.name, text: l.name, ttsOk: true, note: "název písmene" });
     add({
@@ -53,7 +55,12 @@ export function buildAudioManifest(pack: ContentPack): AudioEntry[] {
       ttsOk: !l.ttsSoundUnreliable,
       note: "izolovaná HLÁSKA (ne název písmene), krátce, bez přidané samohlásky",
     });
-    add({ key: l.audioKeys.anchor, text: `${l.lower}, jako ${l.anchorWord}`, ttsOk: true });
+    add({
+      key: l.audioKeys.anchor,
+      text: `${l.lower}, jako ${l.anchorWord}`,
+      ttsOk: true,
+      note: "na začátku HLÁSKA (ne název písmene), krátká pauza, pak slovo",
+    });
   }
   return [...out.values()];
 }

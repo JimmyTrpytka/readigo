@@ -14,6 +14,17 @@ import { Coin, IconCheck, IconLock } from "../icons";
 
 type Tab = ShopCategory | "pets";
 const CATS: Tab[] = ["food", "toys", "clothes", "pets", "decor", "furniture", "garden"];
+/** Obrázek u záložky, aby se v obchodě vyznaly i děti, které ještě nečtou. */
+const TAB_ICON: Record<Tab, string> = {
+  food: "apple",
+  toys: "ball",
+  clothes: "crown",
+  pets: "bow",
+  decor: "painting",
+  furniture: "armchair",
+  garden: "flowers",
+};
+const WEAR_ICON: Record<string, string> = { head: "cap", face: "glasses", neck: "scarf", body: "tshirt", back: "backpack" };
 
 export function Shop() {
   const t = useT();
@@ -81,10 +92,15 @@ export function Shop() {
           <span className="spacer" />
           <CoinPill coins={profile.wallet.coins} />
         </div>
-        <div className="tabs" role="tablist">
+        <div className="tabs shop-tabs" role="tablist">
           {CATS.map((c) => (
-            <button key={c} role="tab" className="tab" aria-selected={cat === c} onClick={() => setCat(c)} data-testid={`cat-${c}`}>
-              {t(`shop.cat.${c}` as UiKey)}
+            <button key={c} role="tab" className="tab shop-tab" aria-selected={cat === c} onClick={() => setCat(c)} data-testid={`cat-${c}`}>
+              {c === "pets" && profile.pet ? (
+                <PetSvg species={profile.pet.species} color={profile.pet.color} className="tab-icon" />
+              ) : (
+                <ItemPicture id={TAB_ICON[c]} className="tab-icon" />
+              )}
+              <span>{t(`shop.cat.${c}` as UiKey)}</span>
             </button>
           ))}
         </div>
@@ -103,7 +119,10 @@ export function Shop() {
         {cat === "clothes" ? (
           WEAR_SLOTS.map((slot) => (
             <section key={slot} className="shop-group">
-              <h2 className="shop-group-title">{t(`wear.${slot}` as UiKey)}</h2>
+              <h2 className="shop-group-title">
+                <ItemPicture id={WEAR_ICON[slot]!} className="group-icon" />
+                {t(`wear.${slot}` as UiKey)}
+              </h2>
               <div className="shop-grid">{SHOP_ITEMS.filter((i) => i.category === "clothes" && i.wear === slot).map(renderItem)}</div>
             </section>
           ))
