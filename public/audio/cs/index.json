@@ -1,5 +1,10 @@
 [
   "instr.build_syllables",
+  "instr.letter_by_sound",
+  "instr.letter_case",
   "instr.picture_to_word",
+  "instr.sentence_gap",
+  "instr.sentence_order",
+  "instr.sentence_picture",
   "instr.word_to_picture"
 ]
