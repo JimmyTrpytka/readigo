@@ -44,7 +44,8 @@ describe("repository", () => {
     );
     const results = plan.tasks.map((t) => ({ taskId: t.id, type: t.type, itemKey: t.itemKey, firstTry: true, attempts: 1, hints: 0, revealed: false }));
     const outcome = await repo.recordMission({ profileId: p.id, plan, results, startedAt: 0, activeMs: 1000, now: Date.now() });
-    expect(outcome!.reward.coins).toBe(plan.tasks.length * 2 + 10);
+    // Slabiky jsou 2. svět výchozí metody → 20 + 3 mince
+    expect(outcome!.reward.coins).toBe(23);
     // „reload“ = nový repozitář nad stejnou DB
     const again = (await repo.getProfile(p.id))!;
     expect(again.progress[nodeKey("syllables", 0)]).toBeDefined();

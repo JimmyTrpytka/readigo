@@ -1,6 +1,7 @@
 import { navigate } from "../../app/router";
 import { audio } from "../../app/services";
 import { useActive } from "../../app/store";
+import { missionFullCoins } from "../../domain/economy/rewards";
 import { rewardConfigFor } from "../../domain/economy/types";
 import { getMethod } from "../../domain/methods";
 import { summarize, type MissionRun } from "../../domain/mission/engine";
@@ -30,7 +31,16 @@ export function MissionResult({ outcome, run, worldId }: { outcome: MissionOutco
     );
   }
   const u = outcome.unlocks;
-  const cap = rewardConfigFor(profile.settings).dailyCap;
+  const rewards = rewardConfigFor(profile.settings);
+  const cap = rewards.dailyCap;
+  const fullCoins = missionFullCoins(
+    {
+      worldIdx: method.worlds.findIndex((w) => w.id === worldId),
+      isBig: run.plan.isBig,
+      length: profile.settings.missionLength,
+    },
+    rewards,
+  );
 
   return (
     <main className="screen bg-meadow result" data-testid="result">
@@ -51,7 +61,11 @@ export function MissionResult({ outcome, run, worldId }: { outcome: MissionOutco
           <div className="coin-gain" data-testid="coins-gained" hidden={outcome.reward.coins === 0 && outcome.reward.capped > 0}>
             <Coin /> <b>+{outcome.reward.coins}</b> <span>{t("result.coins")}</span>
           </div>
-          {outcome.replay && worldId !== "custom" && <p className="hint">{t("result.replay")}</p>}
+          {worldId !== "custom" && (
+            <p className="hint reward-why" data-testid="reward-why">
+              {outcome.replay ? t("result.whyReplay", { n: fullCoins }) : run.plan.isBig ? t("result.whyBig") : t("result.whyNormal")}
+            </p>
+          )}
           {outcome.reward.capped > 0 && (
             <div className="capped-note" data-testid="capped">
               <div className="star-gain">

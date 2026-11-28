@@ -2,10 +2,14 @@ import { dayKey } from "../adaptive/skills";
 import type { RewardConfig, ShopItem, Wallet } from "./types";
 
 export interface MissionRewardInput {
-  tasksCompleted: number;
+  /** Pořadí světa v metodě (0 = první, nejlehčí). */
+  worldIdx: number;
   isBig: boolean;
   /** Uzel už byl dříve splněn (opakování). */
   replay: boolean;
+  length: "short" | "normal" | "long";
+  /** Mise z vlastního slovníčku rodiče. */
+  custom?: boolean;
 }
 
 export interface Reward {
@@ -15,11 +19,20 @@ export interface Reward {
   capped: number;
 }
 
-/** Spočítá odměnu za misi. Chyby odměnu nesnižují – mince jsou za snahu a dokončení. */
-export function missionReward(input: MissionRewardInput, config: RewardConfig): Omit<Reward, "capped"> {
-  const taskCoins = input.tasksCompleted * config.perTask;
-  const bonus = input.replay && config.bonusOnlyFirstTime ? 0 : input.isBig ? config.perBigMission : config.perMission;
-  return { coins: taskCoins + bonus, xp: input.tasksCompleted };
+/** Odměna za první splnění mise (bez opakování) – to, co se ukazuje na mapě. */
+export function missionFullCoins(input: Omit<MissionRewardInput, "replay">, config: RewardConfig): number {
+  if (input.custom) return config.customMission;
+  const base = config.missionBase + Math.max(0, input.worldIdx) * config.worldStep;
+  return Math.round(base * (input.isBig ? config.bigMultiplier : 1) * config.lengthFactor[input.length]);
+}
+
+/**
+ * Mince za misi: pevná částka známá předem. Nezávisí na počtu chyb ani na
+ * úlohách navíc po chybě – mince jsou za dokončení, ne za rychlost či bezchybnost.
+ */
+export function missionCoins(input: MissionRewardInput, config: RewardConfig): number {
+  const full = missionFullCoins(input, config);
+  return input.replay && !input.custom ? Math.round(full * config.replayFactor) : full;
 }
 
 export function normalizeWallet(wallet: Wallet, now: number): Wallet {

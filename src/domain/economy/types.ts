@@ -18,24 +18,38 @@ export interface ShopItem {
   requiresHouseLevel?: number;
 }
 
+/**
+ * Odměny za mise. Mise má PEVNOU odměnu známou předem (ukazuje se na mapě):
+ * roste se světem (obtížností), velká mise dává víc, opakování polovinu.
+ * Úlohy navíc po chybě odměnu nemění – chyba nic nebere ani nepřidává.
+ */
 export interface RewardConfig {
-  perTask: number;
-  perMission: number;
-  perBigMission: number;
+  /** Běžná mise v prvním světě. */
+  missionBase: number;
+  /** O kolik víc dá běžná mise v každém dalším světě. */
+  worldStep: number;
+  /** Násobek pro velkou misi na konci světa. */
+  bigMultiplier: number;
+  /** Podíl odměny při opakování už splněné mise. */
+  replayFactor: number;
+  /** Násobek podle délky mise nastavené rodičem. */
+  lengthFactor: Record<"short" | "normal" | "long", number>;
+  /** Mise z vlastního slovníčku rodiče. */
+  customMission: number;
   perReadAloud: number;
   /** Strop mincí za den (proti nekonečnému farmení). */
   dailyCap: number;
-  /** Bonus za misi jen při prvním splnění uzlu; opakování dává jen mince za úlohy. */
-  bonusOnlyFirstTime: boolean;
 }
 
 export const DEFAULT_REWARDS: RewardConfig = {
-  perTask: 2,
-  perMission: 10,
-  perBigMission: 30,
+  missionBase: 20,
+  worldStep: 3,
+  bigMultiplier: 1.5,
+  replayFactor: 0.5,
+  lengthFactor: { short: 0.75, normal: 1, long: 1.25 },
+  customMission: 10,
   perReadAloud: 5,
   dailyCap: 300,
-  bonusOnlyFirstTime: true,
 };
 
 /** Výchozí denní strop mincí (rodič ho může změnit nebo vypnout). */

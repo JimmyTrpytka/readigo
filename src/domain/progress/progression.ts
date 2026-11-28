@@ -1,6 +1,6 @@
 import { applyResult, emptySkill, type SkillRecord, skillStatus } from "../adaptive/skills";
 import type { Level } from "../content/types";
-import { credit, missionReward, type Reward } from "../economy/rewards";
+import { credit, missionCoins, type Reward } from "../economy/rewards";
 import type { RewardConfig } from "../economy/types";
 import { getMethod } from "../methods";
 import type { ReadingMethod, WorldId } from "../methods/types";
@@ -113,7 +113,13 @@ export function completeMission(args: {
   const skills = [...touched].map((k) => updated.get(k)!);
 
   // mince
-  const amount = missionReward({ tasksCompleted: results.length, isBig: plan.isBig, replay }, config);
+  const worldIdx = getMethod(profile.settings.methodId).worlds.findIndex((w) => w.id === plan.worldId);
+  const coins = missionCoins(
+    { worldIdx, isBig: plan.isBig, replay, length: profile.settings.missionLength, custom: isCustom },
+    config,
+  );
+  // hvězdičky (xp) = počet úloh, i těch navíc – za procvičování
+  const amount = { coins, xp: results.length };
   const { wallet, reward } = credit(profile.wallet, amount, config, now);
   profile = { ...profile, wallet };
 

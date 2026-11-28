@@ -49,8 +49,10 @@ npm run audio:missing     # seznam chybějících nahrávek (--csv = podklad pro
 - **Ukončení mise:** potvrzovací okno s tlačítky „Hrát dál“ a „Ano, skončit“.
 - **Chyby bez trestu:** první chyba vede k laskavé výzvě, druhá k ukázání řešení. Mince se nikdy neberou.
 - **Ekonomika:**
-  - Odměny: 2 mince za úlohu, 10 za misi, 30 za velkou misi.
-  - Opakovaná mise dává mince jen za úlohy.
+  - Každá mise má pevnou odměnu, kterou dítě vidí předem na mapě. Běžná mise dává 20 mincí v prvním světě a v každém dalším o 3 víc (20, 23, 26, 29, 32, 35). Velká mise na konci světa dává 1,5×.
+  - Opakování splněné mise dává polovinu. Délka mise nastavená rodičem odměnu mění úměrně (krátká ×0,75, dlouhá ×1,25).
+  - Odměna nezávisí na chybách ani na úlohách navíc po chybě. Vlastní slovníček dává pevně 10 mincí.
+  - Na konci mise je krátké vysvětlení, proč dítě dostalo tolik mincí (`src/domain/economy/rewards.ts`).
   - Denní strop mincí nastavuje rodič (150 / 300 / 500 / bez limitu, výchozí 300). Po jeho dosažení dítě místo mincí vidí hvězdičky a vlídné vysvětlení. Na výsledku mise vidí, kolik mincí dnes už získalo.
   - Nákup je atomický (transakce IndexedDB) a zůstatek nikdy neklesne pod nulu.
 - **Obchod:** záložky i skupiny oblečků mají obrázky, aby se vyznaly i děti, které ještě nečtou. 52 předmětů v 6 kategoriích za 5–100 mincí. Oblečky jsou rozdělené podle místa: hlava, obličej, krk, tělo, záda (kresby druhé vlny v `src/art/wearables.tsx`, na mazlíčkovi i v obchodě ze stejné kresby). Jídlo se spotřebovává, ostatní věci má dítě natrvalo.

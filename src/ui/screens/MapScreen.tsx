@@ -3,12 +3,14 @@ import { isWorldIncluded } from "../../app/features";
 import { navigate } from "../../app/router";
 import { audio } from "../../app/services";
 import { useActive, useApp } from "../../app/store";
+import { missionCoins } from "../../domain/economy/rewards";
+import { rewardConfigFor } from "../../domain/economy/types";
 import { getMethod } from "../../domain/methods";
 import type { WorldId } from "../../domain/methods/types";
 import { isWorldUnlocked, nextNode, nodeState } from "../../domain/progress/progression";
 import { useT, type UiKey } from "../../i18n";
 import { BackButton, CoinPill, Picture } from "../common";
-import { IconCheck, IconLock, IconStar } from "../icons";
+import { Coin, IconCheck, IconLock, IconStar, IconUndo } from "../icons";
 import { PetSvg } from "../pet/PetSvg";
 
 const WORLD_ART: Record<WorldId, string[]> = {
@@ -31,6 +33,7 @@ export function MapScreen() {
   const next = nextNode(profile, method);
   const nextRef = useRef<HTMLButtonElement>(null);
   const pet = profile.pet!;
+  const rewards = rewardConfigFor(profile.settings);
 
   useEffect(() => {
     nextRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -89,9 +92,14 @@ export function MapScreen() {
                   const state = included ? nodeState(profile, method, wi, n) : "locked";
                   const big = n === world.levels.length - 1;
                   const isNext = next?.worldIdx === wi && next.nodeIndex === n;
+                  // odměna je vidět předem, ať dítě ví, co ho čeká
+                  const coins = missionCoins(
+                    { worldIdx: wi, isBig: big, replay: state === "done", length: profile.settings.missionLength },
+                    rewards,
+                  );
                   const label = `${big ? t("map.bigMission") : t("map.node", { n: n + 1 })} – ${
                     state === "done" ? t("map.done") : state === "locked" ? t("map.locked") : ""
-                  }`;
+                  } – ${t("common.coins", { n: coins })}`;
                   return (
                     <div key={n} className="node-wrap" style={{ left: `${ZIGZAG[n % ZIGZAG.length]}%`, top: n * 96 + 8 }}>
                       {isNext && (
@@ -120,6 +128,11 @@ export function MapScreen() {
                           <span>{n + 1}</span>
                         )}
                       </button>
+                      <span className={`node-coins ${state === "done" ? "replay" : ""} ${big ? "big" : ""}`} aria-hidden data-testid={`coins-${world.id}-${n}`}>
+                        {state === "done" && <IconUndo />}
+                        <Coin />
+                        {coins}
+                      </span>
                     </div>
                   );
                 })}

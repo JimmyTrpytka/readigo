@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SHOP_ITEMS } from "../../content/shop-items";
-import { applyPurchase, canBuy, credit, missionReward } from "../economy/rewards";
+import { applyPurchase, canBuy, credit, missionCoins, missionFullCoins } from "../economy/rewards";
 import { DEFAULT_REWARDS } from "../economy/types";
 import { applyCare, JOY_FLOOR } from "../pet/care";
 import { createPet, createProfile } from "../profile/factory";
@@ -8,12 +8,29 @@ import { createPet, createProfile } from "../profile/factory";
 const wallet = (coins: number) => ({ coins, xp: 0, earnedDay: "", earnedToday: 0 });
 
 describe("rewards", () => {
-  it("2 per task + 10 per mission, 30 per big mission", () => {
-    expect(missionReward({ tasksCompleted: 7, isBig: false, replay: false }, DEFAULT_REWARDS).coins).toBe(24);
-    expect(missionReward({ tasksCompleted: 10, isBig: true, replay: false }, DEFAULT_REWARDS).coins).toBe(50);
+  const r = (worldIdx: number, o: { isBig?: boolean; replay?: boolean; length?: "short" | "normal" | "long"; custom?: boolean } = {}) =>
+    missionCoins({ worldIdx, isBig: !!o.isBig, replay: !!o.replay, length: o.length ?? "normal", custom: o.custom }, DEFAULT_REWARDS);
+  it("odměna roste s obtížností světa", () => {
+    expect([0, 1, 2, 3, 4, 5].map((w) => r(w))).toEqual([20, 23, 26, 29, 32, 35]);
   });
-  it("replay gives no mission bonus (no endless farming)", () => {
-    expect(missionReward({ tasksCompleted: 7, isBig: false, replay: true }, DEFAULT_REWARDS).coins).toBe(14);
+  it("velká mise dává víc než běžná ve stejném světě", () => {
+    expect(r(0, { isBig: true })).toBe(30);
+    expect(r(5, { isBig: true })).toBeGreaterThan(r(5));
+  });
+  it("opakování dává polovinu (žádné nekonečné farmení)", () => {
+    expect(r(0, { replay: true })).toBe(10);
+    expect(r(2, { replay: true })).toBe(13);
+  });
+  it("délka mise nastavená rodičem odměnu úměrně mění", () => {
+    expect(r(0, { length: "short" })).toBe(15);
+    expect(r(0, { length: "long" })).toBe(25);
+  });
+  it("na mapě ukázaná odměna = skutečná odměna", () => {
+    expect(missionFullCoins({ worldIdx: 3, isBig: false, length: "normal" }, DEFAULT_REWARDS)).toBe(r(3));
+  });
+  it("vlastní slovníček má pevnou odměnu", () => {
+    expect(r(0, { custom: true })).toBe(DEFAULT_REWARDS.customMission);
+    expect(r(0, { custom: true, replay: true })).toBe(DEFAULT_REWARDS.customMission);
   });
   it("daily cap stops earnings, never removes coins", () => {
     let w = wallet(5);
