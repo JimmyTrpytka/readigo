@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import type { SkillRecord } from "../domain/adaptive/skills";
 import type { CareAction, PetReaction } from "../domain/pet/care";
 import { applyCare } from "../domain/pet/care";
+import { type AdoptError, switchCompanion } from "../domain/pet/collection";
 import { createPet, createProfile, type NewProfileInput } from "../domain/profile/factory";
 import type { Household, PetSpecies, Profile } from "../domain/profile/types";
 import type { MissionPlan, TaskResult } from "../domain/mission/types";
@@ -25,6 +26,8 @@ interface AppStore {
   updateActive: (fn: (p: Profile) => Profile | null) => Promise<Profile | null>;
   updateProfile: (id: string, fn: (p: Profile) => Profile | null) => Promise<Profile | null>;
   buy: (itemId: string) => Promise<PurchaseError | null>;
+  buyPet: (species: PetSpecies, name: string, color: string) => Promise<AdoptError | null>;
+  switchPet: (index: number) => Promise<void>;
   care: (action: CareAction) => Promise<PetReaction | null>;
   finishMission: (args: { plan: MissionPlan; results: TaskResult[]; startedAt: number; activeMs: number }) => Promise<MissionOutcome | null>;
 }
@@ -130,6 +133,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!res.ok) return res.error;
       replaceProfile(res.profile);
       return null;
+    },
+    async buyPet(species, name, color) {
+      if (!activeId) return "no_companion";
+      const res = await repo.adoptPet(activeId, species, name, color);
+      if (!res.ok) return res.error;
+      replaceProfile(res.profile);
+      return null;
+    },
+    async switchPet(index) {
+      if (!activeId) return;
+      const p = await repo.updateProfile(activeId, (x) => switchCompanion(x, index, Date.now()));
+      if (p) replaceProfile(p);
     },
     async care(action) {
       if (!activeId) return null;

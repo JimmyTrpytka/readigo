@@ -236,6 +236,31 @@ function Wear({ wearing }: { wearing: Pet["wearing"] }) {
           <path d="M74 36h52" stroke="#FFC94D" strokeWidth={5} />
         </g>
       )}
+      {wearing.neck === "bowtie" && (
+        <g transform="translate(100 130)">
+          <path d="M0 0l-20-11v22zM0 0l20-11v22z" fill="#7CC8FF" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
+          <circle cx="-12" cy="-2" r="2.5" fill="#fff" />
+          <circle cx="12" cy="2" r="2.5" fill="#fff" />
+          <rect x="-6" y="-6" width="12" height="12" rx="4" fill="#4BA3E3" stroke={INK} strokeWidth={3} />
+        </g>
+      )}
+      {wearing.face === "sunglasses" && (
+        <g stroke={INK} strokeWidth={3.5} strokeLinejoin="round">
+          <path d="M66 76h30q0 22-15 22t-15-22z" fill={INK} />
+          <path d="M104 76h30q0 22-15 22t-15-22z" fill={INK} />
+          <path d="M96 78q4-4 8 0M66 78l-11-4M134 78l11-4" fill="none" />
+          <path d="M72 82h8M110 82h8" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.6} />
+        </g>
+      )}
+      {wearing.head === "crown" && (
+        <g stroke={INK} strokeWidth={3} strokeLinejoin="round">
+          <path d="M74 44l-2-28 14 13 14-19 14 19 14-13-2 28z" fill="#FFC94D" />
+          <rect x="72" y="40" width="56" height="9" rx="4" fill="#F2A93B" />
+          <circle cx="100" cy="32" r="4.5" fill="#FF7A6B" />
+          <circle cx="86" cy="36" r="3" fill="#7CC8FF" />
+          <circle cx="114" cy="36" r="3" fill="#5CC17A" />
+        </g>
+      )}
       {wearing.head === "bow" && (
         <g transform="translate(132 44) rotate(15)">
           <path d="M0 0l-20-12v24zM0 0l20-12v24z" fill="#FF7A6B" stroke={INK} strokeWidth={3} strokeLinejoin="round" />

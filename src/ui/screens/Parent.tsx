@@ -6,6 +6,7 @@ import { type SkillRecord, skillStatus } from "../../domain/adaptive/skills";
 import { makeBackup, parseBackup } from "../../domain/backup/backup";
 import type { Level, WordItem } from "../../domain/content/types";
 import { validateWord } from "../../domain/content/validate";
+import { DAILY_CAP_CHOICES, DEFAULT_DAILY_CAP } from "../../domain/economy/types";
 import { getMethod } from "../../domain/methods";
 import { newId } from "../../domain/profile/factory";
 import { type MissionLog, type PlaySession, type Profile, SCHEMA_VERSION } from "../../domain/profile/types";
@@ -197,6 +198,24 @@ function SettingsTab({ profile, voiceStatus }: { profile: Profile; voiceStatus: 
               </button>
             ))}
           </div>
+        </div>
+        <div className="field">
+          <span>{t("parent.coinCap")}</span>
+          <div className="choices" role="radiogroup">
+            {DAILY_CAP_CHOICES.map((v) => (
+              <button
+                key={v}
+                role="radio"
+                className="choice"
+                aria-checked={(s.dailyCoinCap ?? DEFAULT_DAILY_CAP) === v}
+                onClick={() => set({ dailyCoinCap: v })}
+                data-testid={`coin-cap-${v}`}
+              >
+                {v === 0 ? t("parent.coinCap.none") : t("parent.coinCap.n", { n: v })}
+              </button>
+            ))}
+          </div>
+          <small>{t("parent.coinCapNote")}</small>
         </div>
         <div className="field">
           <span>{t("parent.break")}</span>

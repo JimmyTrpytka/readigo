@@ -8,10 +8,11 @@ import type { WorldId } from "../../domain/methods/types";
 import { addHint, answer, continueAfterReveal, currentTask, isFinished, type MissionRun, startRun } from "../../domain/mission/engine";
 import { createFollowUp, type GenContext, generateCustomMission, generateMission, MISSION_SIZE } from "../../domain/mission/generator";
 import type { Task } from "../../domain/mission/types";
+import type { FontChoice } from "../../domain/profile/types";
 import type { MissionOutcome } from "../../domain/progress/progression";
 import { createRng } from "../../domain/util/random";
 import { useT, type UiKey } from "../../i18n";
-import { ConfirmButton, Feedback } from "../common";
+import { ConfirmDialog, Feedback, fontClass } from "../common";
 import { IconClose, IconSpeaker } from "../icons";
 import { PetSvg } from "../pet/PetSvg";
 import { TaskView } from "../tasks/TaskViews";
@@ -22,7 +23,8 @@ const PRAISE = ["fb.correct", "fb.correct2", "fb.correct3"];
 export function MissionScreen({ worldId, node }: { worldId: string; node: number }) {
   const t = useT();
   const profile = useActive();
-  const { skills, finishMission } = useApp();
+  const { skills, finishMission, updateActive } = useApp();
+  const [askExit, setAskExit] = useState(false);
   const activeTime = useActiveTime(profile.id, "learning");
   const method = getMethod(profile.settings.methodId);
   const pack = getPack(profile.settings.teachingLang);
@@ -136,17 +138,20 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
   const progress = run.index / run.plan.tasks.length;
 
   return (
-    <main className={`screen mission bg-warm ${profile.settings.font === "print-upper" ? "font-upper" : ""}`} data-task-type={task.type}>
+    <main className={`screen mission bg-warm ${fontClass(profile.settings.font)}`} data-task-type={task.type}>
       <div className="container stack mission-wrap">
         <div className="topbar">
-          <ConfirmButton className="btn btn-icon btn-quiet" confirmText={t("mission.exitConfirm")} onConfirm={() => navigate("map")}>
+          <button className="btn btn-icon btn-quiet" onClick={() => setAskExit(true)} aria-label={t("mission.exit")} data-testid="mission-exit">
             <IconClose />
-            <span className="sr-only">{t("mission.exit")}</span>
-          </ConfirmButton>
+          </button>
           <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={run.plan.tasks.length} aria-valuenow={run.index}>
             <div className="progress-fill" style={{ width: `${Math.max(4, progress * 100)}%` }} />
             <span className="sr-only">{t("mission.progress", { n: run.index + 1, total: run.plan.tasks.length })}</span>
           </div>
+          <CaseToggle
+            font={profile.settings.font}
+            onChange={(font) => void updateActive((p) => ({ ...p, settings: { ...p.settings, font }, updatedAt: Date.now() }))}
+          />
           <div className="mini-pet" aria-hidden>
             <PetSvg species={pet.species} color={pet.color} stage={pet.stage} wearing={pet.wearing} pose={petPose} poseKey={poseKey} />
           </div>
@@ -194,7 +199,37 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
         </section>
       </div>
       {feedback && <Feedback kind={feedback.kind}>{feedback.text}</Feedback>}
+      {askExit && (
+        <ConfirmDialog
+          title={t("mission.exitTitle")}
+          text={t("mission.exitText")}
+          confirmLabel={t("mission.exitYes")}
+          cancelLabel={t("mission.exitNo")}
+          onConfirm={() => navigate("map")}
+          onCancel={() => setAskExit(false)}
+        />
+      )}
     </main>
+  );
+}
+
+const CASE_CYCLE: FontChoice[] = ["print", "print-upper", "print-lower"];
+const CASE_LABEL: Record<string, string> = { print: "Abc", "print-upper": "ABC", "print-lower": "abc" };
+
+/** Rychlé přepnutí velkých / malých tiskacích písmen přímo ve hře. */
+function CaseToggle({ font, onChange }: { font: FontChoice; onChange: (f: FontChoice) => void }) {
+  const t = useT();
+  if (!CASE_CYCLE.includes(font)) return null;
+  const next = CASE_CYCLE[(CASE_CYCLE.indexOf(font) + 1) % CASE_CYCLE.length]!;
+  return (
+    <button
+      className="btn btn-quiet case-toggle"
+      onClick={() => onChange(next)}
+      aria-label={`${t("mission.caseToggle")}: ${t(`setup.font.${font}` as UiKey)}`}
+      data-testid="case-toggle"
+    >
+      {CASE_LABEL[font]}
+    </button>
   );
 }
 

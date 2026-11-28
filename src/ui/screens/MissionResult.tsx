@@ -1,6 +1,7 @@
 import { navigate } from "../../app/router";
 import { audio } from "../../app/services";
 import { useActive } from "../../app/store";
+import { rewardConfigFor } from "../../domain/economy/types";
 import { getMethod } from "../../domain/methods";
 import { summarize, type MissionRun } from "../../domain/mission/engine";
 import type { MissionOutcome } from "../../domain/progress/progression";
@@ -29,6 +30,7 @@ export function MissionResult({ outcome, run, worldId }: { outcome: MissionOutco
     );
   }
   const u = outcome.unlocks;
+  const cap = rewardConfigFor(profile.settings).dailyCap;
 
   return (
     <main className="screen bg-meadow result" data-testid="result">
@@ -45,11 +47,22 @@ export function MissionResult({ outcome, run, worldId }: { outcome: MissionOutco
           className="result-pet"
         />
         <div className="card stack result-card">
-          <div className="coin-gain" data-testid="coins-gained">
+          {/* při plné pokladničce bez mincí nezobrazovat „+0“ – místo toho hvězdičky níže */}
+          <div className="coin-gain" data-testid="coins-gained" hidden={outcome.reward.coins === 0 && outcome.reward.capped > 0}>
             <Coin /> <b>+{outcome.reward.coins}</b> <span>{t("result.coins")}</span>
           </div>
           {outcome.replay && worldId !== "custom" && <p className="hint">{t("result.replay")}</p>}
-          {outcome.reward.capped > 0 && <p className="hint">{t("result.capped")}</p>}
+          {outcome.reward.capped > 0 && (
+            <div className="capped-note" data-testid="capped">
+              <div className="star-gain">
+                <IconStar /> <b>+{outcome.reward.xp}</b> <span>{t("result.stars")}</span>
+              </div>
+              <p>{t("result.capped")}</p>
+            </div>
+          )}
+          {Number.isFinite(cap) && (
+            <p className="hint today-coins">{t("result.today", { n: Math.min(outcome.profile.wallet.earnedToday, cap), cap })}</p>
+          )}
           <p className="hint">{t("result.firstTry", { n: sum.firstTry, total: sum.total })}</p>
           {suggestBreak && <p className="break-note">{t("result.break")}</p>}
 

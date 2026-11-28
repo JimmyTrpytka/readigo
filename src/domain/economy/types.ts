@@ -32,9 +32,20 @@ export const DEFAULT_REWARDS: RewardConfig = {
   perMission: 10,
   perBigMission: 30,
   perReadAloud: 5,
-  dailyCap: 150,
+  dailyCap: 300,
   bonusOnlyFirstTime: true,
 };
+
+/** Výchozí denní strop mincí (rodič ho může změnit nebo vypnout). */
+export const DEFAULT_DAILY_CAP = 300;
+/** Volby stropu v rodičovském nastavení; 0 = bez limitu. */
+export const DAILY_CAP_CHOICES = [150, 300, 500, 0] as const;
+
+/** Konfigurace odměn podle nastavení profilu (0 = bez denního limitu). */
+export function rewardConfigFor(settings: { dailyCoinCap?: number }): RewardConfig {
+  const cap = settings.dailyCoinCap ?? DEFAULT_DAILY_CAP;
+  return { ...DEFAULT_REWARDS, dailyCap: cap > 0 ? cap : Number.POSITIVE_INFINITY };
+}
 
 export interface Wallet {
   coins: number;

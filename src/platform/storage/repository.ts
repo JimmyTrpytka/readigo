@@ -1,9 +1,10 @@
 import { emptySkill, type SkillRecord } from "../../domain/adaptive/skills";
 import { applyPurchase, canBuy, type PurchaseError } from "../../domain/economy/rewards";
-import { DEFAULT_REWARDS, type RewardConfig } from "../../domain/economy/types";
+import { type RewardConfig, rewardConfigFor } from "../../domain/economy/types";
 import type { MissionPlan, TaskResult } from "../../domain/mission/types";
 import { newId } from "../../domain/profile/factory";
-import type { Household, MissionLog, PlaySession, Profile } from "../../domain/profile/types";
+import type { Household, MissionLog, PetSpecies, PlaySession, Profile } from "../../domain/profile/types";
+import { type AdoptError, adoptExtraPet } from "../../domain/pet/collection";
 import { completeMission, type MissionOutcome } from "../../domain/progress/progression";
 import { dayKey } from "../../domain/adaptive/skills";
 import { SHOP_ITEMS } from "../../content/shop-items";
@@ -86,6 +87,21 @@ export class Repository {
     });
   }
 
+  async adoptPet(
+    profileId: string,
+    species: PetSpecies,
+    name: string,
+    color: string,
+  ): Promise<{ ok: true; profile: Profile } | { ok: false; error: AdoptError }> {
+    return this.db.transaction("rw", this.db.profiles, async () => {
+      const p = await this.db.profiles.get(profileId);
+      if (!p) return { ok: false as const, error: "no_companion" as const };
+      const res = adoptExtraPet(p, species, name, color, Date.now());
+      if (res.ok) await this.db.profiles.put(res.profile);
+      return res;
+    });
+  }
+
   // ---------- skills ----------
   async getSkills(profileId: string): Promise<Map<string, SkillRecord>> {
     const rows = await this.db.skills.where("profileId").equals(profileId).toArray();
@@ -114,7 +130,7 @@ export class Repository {
       const profile = await this.db.profiles.get(profileId);
       if (!profile) return null;
       const skills = await this.getSkills(profileId);
-      const outcome = completeMission({ profile, plan, results, skills, config: args.config ?? DEFAULT_REWARDS, now });
+      const outcome = completeMission({ profile, plan, results, skills, config: args.config ?? rewardConfigFor(profile.settings), now });
       await this.db.profiles.put(outcome.profile);
       await this.db.skills.bulkPut(outcome.skills);
       const log: MissionLog = {

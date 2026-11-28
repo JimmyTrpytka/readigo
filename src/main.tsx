@@ -1,14 +1,5 @@
 // jen latinka + latin-ext (čeština) – menší offline balíček
-import "@fontsource/andika/latin-400.css";
-import "@fontsource/andika/latin-ext-400.css";
-import "@fontsource/andika/latin-700.css";
-import "@fontsource/andika/latin-ext-700.css";
-import "@fontsource/fredoka/latin-400.css";
-import "@fontsource/fredoka/latin-ext-400.css";
-import "@fontsource/fredoka/latin-600.css";
-import "@fontsource/fredoka/latin-ext-600.css";
-import "@fontsource/fredoka/latin-700.css";
-import "@fontsource/fredoka/latin-ext-700.css";
+import "./styles/fonts.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./app/App";

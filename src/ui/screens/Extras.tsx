@@ -3,11 +3,11 @@ import { navigate } from "../../app/router";
 import { audio, getPack } from "../../app/services";
 import { useActive, useApp } from "../../app/store";
 import { useActiveTime } from "../../app/useActiveTime";
-import { DEFAULT_REWARDS } from "../../domain/economy/types";
+import { rewardConfigFor } from "../../domain/economy/types";
 import { credit } from "../../domain/economy/rewards";
 import { createRng, shuffle } from "../../domain/util/random";
 import { useT } from "../../i18n";
-import { BackButton, CoinPill, Confetti, Feedback, Picture, SpeakButton } from "../common";
+import { BackButton, CoinPill, Confetti, Feedback, fontClass, Picture, SpeakButton } from "../common";
 import { IconBook, IconCheck, IconLock, IconStar } from "../icons";
 import { PetSvg } from "../pet/PetSvg";
 
@@ -141,7 +141,8 @@ export function ReadAloud() {
     setDone(true);
     audio.effect("fanfare");
     await updateActive((p) => {
-      const { wallet } = credit(p.wallet, { coins: DEFAULT_REWARDS.perReadAloud, xp: 1 }, DEFAULT_REWARDS, Date.now());
+      const config = rewardConfigFor(p.settings);
+      const { wallet } = credit(p.wallet, { coins: config.perReadAloud, xp: 1 }, config, Date.now());
       return { ...p, wallet, readAloudDone: { ...p.readAloudDone, [text.id]: (p.readAloudDone[text.id] ?? 0) + 1 }, updatedAt: Date.now() };
     });
   };
@@ -155,7 +156,7 @@ export function ReadAloud() {
   };
 
   return (
-    <main className={`screen bg-warm ${profile.settings.font === "print-upper" ? "font-upper" : ""}`}>
+    <main className={`screen bg-warm ${fontClass(profile.settings.font)}`}>
       {done && <Confetti />}
       <div className="container narrow stack">
         <div className="topbar">
@@ -236,7 +237,7 @@ export function Trip() {
   }, []);
 
   return (
-    <main className={`screen bg-meadow ${profile.settings.font === "print-upper" ? "font-upper" : ""}`}>
+    <main className={`screen bg-meadow ${fontClass(profile.settings.font)}`}>
       {complete && <Confetti />}
       <div className="container narrow stack">
         <div className="topbar">

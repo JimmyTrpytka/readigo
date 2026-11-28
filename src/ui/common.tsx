@@ -181,3 +181,42 @@ export function ReadText({ text, syllables, separators }: { text: string; syllab
   }
   return <span className="read">{text}</span>;
 }
+
+/** CSS třída obrazovky podle zvoleného písma (velká / malá / obojí). */
+export function fontClass(font: string): string {
+  return font === "print-upper" ? "font-upper" : font === "print-lower" ? "font-lower" : "";
+}
+
+/** Potvrzovací okno se dvěma velkými tlačítky (žádné window.confirm). */
+export function ConfirmDialog({
+  title,
+  text,
+  confirmLabel,
+  cancelLabel,
+  onConfirm,
+  onCancel,
+}: {
+  title: string;
+  text?: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <Modal onClose={onCancel} label={title}>
+      <div className="confirm-dialog stack">
+        <h2>{title}</h2>
+        {text && <p>{text}</p>}
+        <div className="confirm-actions">
+          <button className="btn btn-primary btn-big" onClick={onCancel} data-testid="confirm-cancel" autoFocus>
+            {cancelLabel}
+          </button>
+          <button className="btn btn-big" onClick={onConfirm} data-testid="confirm-ok">
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}

@@ -7,7 +7,8 @@ import { SHOP_ITEMS } from "../../content/shop-items";
 import type { HouseSlot } from "../../domain/economy/types";
 import { petMood } from "../../domain/pet/care";
 import { useT, type UiKey } from "../../i18n";
-import { CoinPill, ItemPicture, Modal } from "../common";
+import { otherPets } from "../../domain/pet/collection";
+import { CoinPill, Feedback, ItemPicture, Modal } from "../common";
 import { IconBook, IconCards, IconHeart, IconMap, IconParent, IconShop } from "../icons";
 import { type PetPose, PetSvg } from "../pet/PetSvg";
 
@@ -29,7 +30,8 @@ type Tray = "feed" | "play" | "wear";
 export function Home() {
   const t = useT();
   const profile = useActive();
-  const { care, updateActive, selectProfile } = useApp();
+  const { care, updateActive, selectProfile, switchPet } = useApp();
+  const [swapMsg, setSwapMsg] = useState<string | null>(null);
   useActiveTime(profile.id, "play");
   const pet = profile.pet!;
   const [pose, setPose] = useState<PetPose>("idle");
@@ -135,6 +137,31 @@ export function Home() {
               </span>
             )}
           </button>
+          {view === "room" &&
+            otherPets(profile).map((friend, i) => (
+              <button
+                key={`${friend.species}-${i}`}
+                className={`pet-friend friend-${i}`}
+                aria-label={t("home.friendTap", { name: friend.name })}
+                data-testid={`friend-${friend.species}`}
+                onClick={async () => {
+                  await switchPet(i);
+                  audio.effect("pop");
+                  react("cheer");
+                  setSwapMsg(t("home.friendSwapped", { name: friend.name }));
+                  window.setTimeout(() => setSwapMsg(null), 2200);
+                }}
+              >
+                <PetSvg
+                  species={friend.species}
+                  color={friend.color}
+                  stage={friend.stage}
+                  wearing={friend.wearing}
+                  title={friend.name}
+                />
+                <span className="friend-name">{friend.name}</span>
+              </button>
+            ))}
           <div className="pet-nameplate">
             <IconHeart className="heart" /> {t(`pet.mood.${mood}` as UiKey, { name: pet.name })}
           </div>
@@ -223,6 +250,7 @@ export function Home() {
         </nav>
       </div>
 
+      {swapMsg && <Feedback kind="ok">{swapMsg}</Feedback>}
       {slotPick && (
         <SlotPicker
           slot={slotPick}

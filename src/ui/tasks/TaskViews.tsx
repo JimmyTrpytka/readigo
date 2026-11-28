@@ -287,7 +287,13 @@ export function LetterBySound({ task, revealed, locked, onAnswer, onHint, letter
   const t = useT();
   const shape = (id: string) => {
     const l = letters.find((x) => x.id === id);
-    return l ? `${l.upper} ${l.lower}` : id;
+    return l ? (
+      <>
+        <span className="case-up">{l.upper}</span> <span className="case-lo">{l.lower}</span>
+      </>
+    ) : (
+      id
+    );
   };
   const { eliminated, eliminate } = useEliminate(task.options, task.answer);
   const voice = audio.getVoiceStatus() === "ready";
@@ -305,7 +311,7 @@ export function LetterBySound({ task, revealed, locked, onAnswer, onHint, letter
         kind="letter"
         options={task.options}
         answer={task.answer}
-        render={(o) => <span className="read option-letter">{shape(o)}</span>}
+        render={(o) => <span className="read option-letter no-upper">{shape(o)}</span>}
         onPick={(_, ok) => onAnswer(ok)}
         revealed={revealed}
         locked={locked}
@@ -328,7 +334,7 @@ export function LetterCase({ task, revealed, locked, onAnswer, onHint }: TaskPro
   const { eliminated, eliminate } = useEliminate(task.options, task.answer);
   return (
     <div className="task-body">
-      <div className="prompt-letter read">{task.prompt}</div>
+      <div className="prompt-letter read no-upper">{task.prompt}</div>
       <Options
         kind="letter"
         options={task.options}

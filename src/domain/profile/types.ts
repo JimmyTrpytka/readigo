@@ -44,7 +44,7 @@ export interface Pet {
 }
 
 export type AgeGroup = "4-5" | "6" | "7-8" | "unspecified";
-export type FontChoice = "print" | "print-upper" | "school-cursive";
+export type FontChoice = "print" | "print-upper" | "print-lower" | "school-cursive";
 
 export interface ProfileSettings {
   methodId: MethodId;
@@ -61,6 +61,8 @@ export interface ProfileSettings {
   levelShift: -1 | 0 | 1;
   /** Světy, které rodič odemkl ručně (přeskočení zvládnutých etap). */
   unlockedWorlds: WorldId[];
+  /** Denní strop mincí; 0 = bez limitu. Chybí u starších profilů → výchozí hodnota. */
+  dailyCoinCap?: number;
 }
 
 export interface NodeProgress {
@@ -94,7 +96,10 @@ export interface Profile {
   createdAt: number;
   updatedAt: number;
   settings: ProfileSettings;
+  /** Hlavní parťák (chodí na mise). */
   pet: Pet | null;
+  /** Další koupená zvířátka, která bydlí v domečku. Chybí u starších profilů. */
+  pets?: Pet[];
   wallet: Wallet;
   inventory: Inventory;
   house: HouseState;

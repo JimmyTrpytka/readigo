@@ -538,6 +538,142 @@ const glasses = art(
   </>,
 );
 
+
+/* ---------- nové předměty (druhá vlna obchodu) ---------- */
+
+const apple = art(
+  <>
+    <Shadow rx={32} />
+    <path {...O} fill={ART.coral} d="M60 40 Q40 26 26 42 Q14 60 24 82 Q34 104 50 102 Q56 100 60 98 Q64 100 70 102 Q86 104 96 82 Q106 60 94 42 Q80 26 60 40 Z" />
+    <path fill={ART.coralDark} opacity={0.35} d="M70 100 Q86 102 94 84 Q100 70 98 58 Q92 84 70 100 Z" />
+    <path {...L} stroke={ART.brownDark} strokeWidth={4} d="M60 42 Q60 30 64 20" />
+    <path {...O} fill={ART.leaf} d="M64 26 Q78 12 92 20 Q80 34 64 26 Z" />
+    <path fill="none" stroke={ART.leafDark} strokeWidth={2} strokeLinecap="round" d="M68 25 Q78 21 86 21" />
+    <Shine d="M34 56 Q36 46 44 42" />
+  </>,
+);
+
+const watermelon = art(
+  <>
+    <Shadow rx={44} />
+    <path {...O} fill={ART.leafDark} d="M12 44 L108 44 A48 48 0 0 1 12 44 Z" />
+    <path fill={ART.leaf} d="M18 44 L102 44 A42 42 0 0 1 18 44 Z" />
+    <path {...O} fill={ART.coral} d="M24 44 L96 44 A36 36 0 0 1 24 44 Z" />
+    <g fill={ART.ink}>
+      <ellipse cx={44} cy={54} rx={2.5} ry={4} />
+      <ellipse cx={60} cy={60} rx={2.5} ry={4} />
+      <ellipse cx={76} cy={54} rx={2.5} ry={4} />
+      <ellipse cx={52} cy={70} rx={2.5} ry={4} />
+      <ellipse cx={68} cy={70} rx={2.5} ry={4} />
+    </g>
+    <path fill="none" stroke={ART.white} strokeWidth={3} strokeLinecap="round" opacity={0.5} d="M30 48 L48 48" />
+  </>,
+);
+
+const icecream = art(
+  <>
+    <Shadow rx={20} />
+    <path {...O} fill={ART.sand} d="M38 60 L82 60 L62 108 Q60 112 58 108 Z" />
+    <path fill="none" stroke={ART.sunDark} strokeWidth={2.5} strokeLinecap="round" d="M44 66 L70 92 M54 64 L76 82 M66 64 L78 72 M76 66 L52 96 M64 64 L46 84 M52 64 L42 72" />
+    <circle {...O} fill={ART.pink} cx={46} cy={54} r={16} />
+    <circle {...O} fill={ART.cream} cx={74} cy={54} r={16} />
+    <circle {...O} fill={ART.lavender} cx={60} cy={36} r={17} />
+    <circle {...O} fill={ART.coralDark} cx={62} cy={16} r={6} />
+    <path {...L} strokeWidth={2.5} d="M62 10 Q64 4 70 3" />
+    <Shine d="M50 32 Q52 26 58 24" />
+  </>,
+);
+
+const yarn = art(
+  <>
+    <Shadow rx={34} />
+    <path fill="none" stroke={ART.lavenderDark} strokeWidth={4} strokeLinecap="round" d="M88 88 Q100 100 92 106 Q84 110 98 112" />
+    <circle {...O} fill={ART.lavender} cx={58} cy={62} r={36} />
+    <g fill="none" stroke={ART.lavenderDark} strokeWidth={3} strokeLinecap="round">
+      <path d="M30 46 Q58 62 52 96" />
+      <path d="M42 32 Q70 50 70 96" />
+      <path d="M62 27 Q84 46 86 84" />
+      <path d="M24 66 Q50 54 92 50" />
+    </g>
+    <Shine d="M34 44 Q40 34 50 30" />
+  </>,
+);
+
+const drum = art(
+  <>
+    <Shadow rx={38} />
+    <path {...O} fill={ART.coral} d="M22 48 L22 88 Q60 108 98 88 L98 48 Z" />
+    <path fill="none" stroke={ART.sun} strokeWidth={4} strokeLinejoin="round" d="M24 58 L38 82 L52 60 L66 84 L80 60 L96 80" />
+    <path fill="none" stroke={ART.ink} strokeWidth={3} d="M22 88 Q60 108 98 88" />
+    <ellipse {...O} fill={ART.cream} cx={60} cy={48} rx={38} ry={13} />
+    <ellipse fill="none" stroke={ART.sunDark} strokeWidth={3} cx={60} cy={48} rx={32} ry={9} />
+    <Tube d="M30 18 L54 42" w={5} color={ART.brown} />
+    <circle {...O} fill={ART.pink} cx={28} cy={16} r={6} />
+    <Tube d="M92 14 L72 40" w={5} color={ART.brown} />
+    <circle {...O} fill={ART.pink} cx={94} cy={12} r={6} />
+  </>,
+);
+
+const rocket = art(
+  <>
+    <Shadow rx={26} />
+    <path {...O} fill={ART.sun} d="M50 92 Q60 116 70 92 Z" />
+    <path fill={ART.coral} d="M54 92 Q60 108 66 92 Z" />
+    <path {...O} fill={ART.coral} d="M44 66 L28 90 L46 86 Z" />
+    <path {...O} fill={ART.coral} d="M76 66 L92 90 L74 86 Z" />
+    <path {...O} fill={ART.white} d="M60 8 Q84 30 78 88 L42 88 Q36 30 60 8 Z" />
+    <path {...O} fill={ART.coral} d="M60 8 Q72 18 76 30 L44 30 Q48 18 60 8 Z" />
+    <circle {...O} fill={ART.sky} cx={60} cy={52} r={11} />
+    <circle fill={ART.white} opacity={0.7} cx={56} cy={48} r={3} />
+    <path {...O} fill={ART.grey} d="M42 88 L78 88 L76 94 L44 94 Z" />
+  </>,
+);
+
+const bowtie = art(
+  <>
+    <Shadow rx={36} />
+    <path {...O} fill={ART.sky} d="M60 60 L16 36 Q8 60 16 84 Z" />
+    <path {...O} fill={ART.sky} d="M60 60 L104 36 Q112 60 104 84 Z" />
+    <g fill={ART.white}>
+      <circle cx={28} cy={52} r={4} />
+      <circle cx={24} cy={70} r={4} />
+      <circle cx={40} cy={64} r={3.5} />
+      <circle cx={92} cy={52} r={4} />
+      <circle cx={96} cy={70} r={4} />
+      <circle cx={80} cy={64} r={3.5} />
+    </g>
+    <rect {...O} fill={ART.skyDark} x={50} y={50} width={20} height={20} rx={6} />
+  </>,
+);
+
+const sunglasses = art(
+  <>
+    <Shadow rx={44} cy={96} />
+    <Tube d="M16 52 L6 44" w={4} color={ART.ink} />
+    <Tube d="M104 52 L114 44" w={4} color={ART.ink} />
+    <path {...O} fill={ART.ink} d="M14 48 L56 48 Q56 80 34 80 Q14 80 14 48 Z" />
+    <path {...O} fill={ART.ink} d="M64 48 L106 48 Q106 80 86 80 Q64 80 64 48 Z" />
+    <Tube d="M54 52 Q60 46 66 52" w={4} color={ART.ink} />
+    <path fill="none" stroke={ART.white} strokeWidth={4} strokeLinecap="round" opacity={0.6} d="M22 56 L32 56 M72 56 L82 56" />
+    <path fill="none" stroke={ART.sky} strokeWidth={3} strokeLinecap="round" opacity={0.6} d="M24 66 L40 66 M74 66 L90 66" />
+  </>,
+);
+
+const crown = art(
+  <>
+    <Shadow rx={40} />
+    <path {...O} fill={ART.sun} d="M20 92 L16 38 L40 60 L60 26 L80 60 L104 38 L100 92 Z" />
+    <rect {...O} fill={ART.sunDark} x={18} y={86} width={84} height={14} rx={5} />
+    <circle {...O} fill={ART.coral} cx={60} cy={70} r={8} />
+    <circle {...O} fill={ART.sky} cx={36} cy={74} r={5} />
+    <circle {...O} fill={ART.leaf} cx={84} cy={74} r={5} />
+    <circle {...O} fill={ART.white} cx={16} cy={36} r={5} />
+    <circle {...O} fill={ART.white} cx={60} cy={24} r={5} />
+    <circle {...O} fill={ART.white} cx={104} cy={36} r={5} />
+    <Shine d="M28 82 L26 56" />
+  </>,
+);
+
 export const ITEM_ART: Record<string, ArtComponent> = {
   carrot,
   cookie,
@@ -565,4 +701,13 @@ export const ITEM_ART: Record<string, ArtComponent> = {
   scarf,
   hat,
   glasses,
+  apple,
+  watermelon,
+  icecream,
+  yarn,
+  drum,
+  rocket,
+  bowtie,
+  sunglasses,
+  crown,
 };

@@ -1,6 +1,6 @@
 import type { ShopItem } from "../domain/economy/types";
 
-/** Katalog obchodu. Ceny 5–100 mincí. Jídlo je spotřební, ostatní se vlastní jednou. */
+/** Katalog obchodu. Ceny 5–100 mincí (zvířátka zvlášť, viz domain/pet/collection). Jídlo je spotřební, ostatní se vlastní jednou. */
 export const SHOP_ITEMS: ShopItem[] = [
   // jídlo
   { id: "carrot", category: "food", price: 5, nameKey: "item.carrot" },
@@ -9,11 +9,17 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "strawberry", category: "food", price: 8, nameKey: "item.strawberry" },
   { id: "pancake", category: "food", price: 12, nameKey: "item.pancake" },
   { id: "cake", category: "food", price: 20, nameKey: "item.cake" },
+  { id: "apple", category: "food", price: 5, nameKey: "item.apple" },
+  { id: "watermelon", category: "food", price: 10, nameKey: "item.watermelon" },
+  { id: "icecream", category: "food", price: 15, nameKey: "item.icecream" },
   // hračky
   { id: "ball", category: "toys", price: 15, nameKey: "item.ball" },
   { id: "blocks", category: "toys", price: 20, nameKey: "item.blocks" },
   { id: "teddy", category: "toys", price: 25, nameKey: "item.teddy" },
   { id: "kite", category: "toys", price: 30, nameKey: "item.kite" },
+  { id: "yarn", category: "toys", price: 18, nameKey: "item.yarn" },
+  { id: "drum", category: "toys", price: 28, nameKey: "item.drum" },
+  { id: "rocket", category: "toys", price: 40, nameKey: "item.rocket" },
   // dekorace (na zeď)
   { id: "painting", category: "decor", price: 25, nameKey: "item.painting", slot: "wall" },
   { id: "garland", category: "decor", price: 35, nameKey: "item.garland", slot: "wall" },
@@ -34,4 +40,7 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: "scarf", category: "clothes", price: 25, nameKey: "item.scarf", wear: "neck" },
   { id: "hat", category: "clothes", price: 30, nameKey: "item.hat", wear: "head" },
   { id: "glasses", category: "clothes", price: 35, nameKey: "item.glasses", wear: "face" },
+  { id: "bowtie", category: "clothes", price: 22, nameKey: "item.bowtie", wear: "neck" },
+  { id: "sunglasses", category: "clothes", price: 30, nameKey: "item.sunglasses", wear: "face" },
+  { id: "crown", category: "clothes", price: 50, nameKey: "item.crown", wear: "head" },
 ];

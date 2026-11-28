@@ -308,10 +308,24 @@
 }
 .slot-rug {
   left: 50%;
-  bottom: 2%;
-  width: 36%;
-  height: 16%;
+  bottom: 3%;
+  width: 62%;
+  height: 22%;
   transform: translateX(-50%);
+}
+/* koberec je v obrázku jen ve spodní třetině čtverce → roztáhnout na šířku slotu */
+.slot-rug.filled {
+  overflow: visible;
+}
+.slot-rug.filled svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translateY(13%);
+  pointer-events: none;
 }
 .slot-garden1 {
   left: 4%;
@@ -762,8 +776,13 @@
 .option-letter {
   font-size: clamp(44px, 8vw, 70px);
 }
-.font-upper .no-upper {
+.font-upper .no-upper,
+.font-lower .no-upper {
   text-transform: none;
+}
+.font-upper .case-lo,
+.font-lower .case-up {
+  display: none;
 }
 .option-ok {
   border-color: var(--leaf);
@@ -1327,4 +1346,112 @@
 .loading-pet {
   width: 160px;
   animation: bob 1.5s ease-in-out infinite;
+}
+
+/* rychlý přepínač velkých / malých písmen v misi */
+.case-toggle {
+  min-width: 76px;
+  font-family: var(--font-read);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  flex: none;
+}
+
+/* plná denní pokladnička */
+.capped-note {
+  background: #fff7e3;
+  border-radius: var(--radius, 16px);
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+}
+.capped-note p {
+  margin: 0;
+}
+.star-gain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 24px;
+}
+.star-gain svg {
+  width: 32px;
+  height: 32px;
+  color: var(--sun);
+}
+.today-coins {
+  font-size: 15px;
+}
+
+/* kamarádi v domečku (další koupená zvířátka) – nad hlavním mazlíčkem, aby šli vždy ťuknout */
+.pet-friend {
+  position: absolute;
+  width: min(15%, 110px);
+  aspect-ratio: 1;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+}
+.pet-friend .pet {
+  width: 100%;
+  height: 100%;
+}
+.friend-name {
+  position: absolute;
+  bottom: -6px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.friend-0 {
+  left: 19%;
+  bottom: 12%;
+}
+.friend-1 {
+  right: 19%;
+  bottom: 12%;
+}
+.friend-2 {
+  left: 6%;
+  bottom: 37%;
+  width: min(12%, 86px);
+}
+.friend-3 {
+  right: 6%;
+  bottom: 37%;
+  width: min(12%, 86px);
+}
+.friend-4 {
+  left: 24%;
+  bottom: 37%;
+  width: min(12%, 86px);
+}
+.friend-2 .friend-name,
+.friend-3 .friend-name,
+.friend-4 .friend-name {
+  font-size: 11px;
+}
+
+/* okno pro koupi nového zvířátka */
+.adopt h2 {
+  margin: 0;
+}
+.adopt-pet {
+  width: min(180px, 45vw);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+.adopt-pet .pet {
+  width: 100%;
+  height: 100%;
 }

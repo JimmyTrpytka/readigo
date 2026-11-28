@@ -10,7 +10,7 @@ import { BackButton } from "../common";
 
 export const AGE_GROUPS: AgeGroup[] = ["unspecified", "4-5", "6", "7-8"];
 export const LEVELS: Level[] = [1, 2, 3, 4];
-export const FONTS: FontChoice[] = ["print", "print-upper", "school-cursive"];
+export const FONTS: FontChoice[] = ["print", "print-upper", "print-lower", "school-cursive"];
 /** Psací písmo: chybí ověřený, licenčně použitelný font → funkce je označená jako nedostupná. */
 export const CURSIVE_AVAILABLE = false;
 

@@ -39,6 +39,7 @@ const profileSchema = z.looseObject({
     interests: z.array(z.string()),
   }),
   pet: petSchema,
+  pets: z.array(petSchema.unwrap()).max(12).optional(),
   wallet: walletSchema,
   inventory: z.looseObject({
     consumables: z.record(z.string(), z.number().int().min(0)),

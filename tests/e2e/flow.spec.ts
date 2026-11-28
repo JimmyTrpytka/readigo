@@ -112,3 +112,34 @@ test("rodič: přehled a export zálohy", async ({ page }) => {
   await page.getByTestId("parent-exit").click();
   await expect(page.getByTestId("go-map")).toBeVisible();
 });
+
+test("přepínač písma ve hře a vlídné okno pro ukončení mise", async ({ page }) => {
+  await boot(page);
+  await page.getByTestId("start-setup").click();
+  await createProfile(page, "Kuba");
+  await openNextMission(page);
+
+  const toggle = page.getByTestId("case-toggle");
+  await expect(toggle).toHaveText("Abc");
+  await toggle.click();
+  await expect(toggle).toHaveText("ABC");
+  await expect(page.locator("main.mission")).toHaveClass(/font-upper/);
+  await toggle.click();
+  await expect(toggle).toHaveText("abc");
+  await expect(page.locator("main.mission")).toHaveClass(/font-lower/);
+
+  // ukončení: nejdřív „Hrát dál“, mise pokračuje
+  await page.getByTestId("mission-exit").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByTestId("confirm-cancel").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByTestId("task")).toBeVisible();
+  // pak „Ano, skončit“ → mapa
+  await page.getByTestId("mission-exit").click();
+  await page.getByTestId("confirm-ok").click();
+  await expect(page.locator(".node-next").first()).toBeVisible();
+
+  // volba písma zůstala uložená
+  await page.locator(".node-next").first().click({ force: true });
+  await expect(page.getByTestId("case-toggle")).toHaveText("abc");
+});

@@ -44,14 +44,18 @@ npm run audio:missing     # seznam chybějících nahrávek (--csv = podklad pro
   - Zvládnutí vyžaduje 3 úspěchy napoprvé ve 2 různých typech úloh a ve 2 různých dnech.
   - Po chybě přijde stejná položka později v jiné podobě.
   - Rodič může obtížnost ručně posunout (lehčí / těžší) nebo označit slovo jako zvládnuté.
+- **Velká / malá písmena:** v misi je přepínač Abc → ABC → abc. Volba se pamatuje v profilu a jde nastavit i v rodičovské sekci.
+- **Ukončení mise:** potvrzovací okno s tlačítky „Hrát dál“ a „Ano, skončit“.
 - **Chyby bez trestu:** první chyba vede k laskavé výzvě, druhá k ukázání řešení. Mince se nikdy neberou.
 - **Ekonomika:**
   - Odměny: 2 mince za úlohu, 10 za misi, 30 za velkou misi.
-  - Opakovaná mise dává mince jen za úlohy, denní strop je 150 mincí.
+  - Opakovaná mise dává mince jen za úlohy.
+  - Denní strop mincí nastavuje rodič (150 / 300 / 500 / bez limitu, výchozí 300). Po jeho dosažení dítě místo mincí vidí hvězdičky a vlídné vysvětlení. Na výsledku mise vidí, kolik mincí dnes už získalo.
   - Nákup je atomický (transakce IndexedDB) a zůstatek nikdy neklesne pod nulu.
-- **Obchod:** 26 předmětů v 6 kategoriích za 5–100 mincí. Jídlo se spotřebovává, ostatní věci má dítě natrvalo.
+- **Obchod:** 35 předmětů v 6 kategoriích za 5–100 mincí. Jídlo se spotřebovává, ostatní věci má dítě natrvalo.
+- **Další zvířátka:** v obchodě jsou za 150–300 mincí (každý druh jednou, `src/domain/pet/collection.ts`). Všechna bydlí v domečku, ťuknutím na kamaráda se z něj stane parťák, který chodí na mise.
 - **Domeček:**
-  - Péče o mazlíčka: krmení, hraní, pohlazení, oblékání a zařizování pokojíku.
+  - Péče o mazlíčka: krmení, hraní, pohlazení, oblékání a zařizování pokojíku (koberec je pod celým mazlíčkem).
   - Velké mise odemykají větší domeček, zahradu, vyrůstání mazlíčka a jeho nové kousky (třpyt, tanec, záře, duha).
   - Mazlíček nikdy netrpí: jeho radost má spodní hranici.
 - **Kouzelná kniha:** příběhová linka o 6 kapitolách. Každou odemkne velká mise jednoho světa.
@@ -59,7 +63,7 @@ npm run audio:missing     # seznam chybějících nahrávek (--csv = podklad pro
 - **Čtení s rodičem:** dítě čte nahlas a rodič na konci podrží tlačítko „Přečetl/a“. Mikrofon se nepoužívá.
 - **Balíme na výlet:** čtení v rámci péče. Dítě přečte lísteček a vybere věci do batohu.
 - **Rodičovská sekce** (za lokálním PINem):
-  - profily, metoda, úroveň, písmo, zájmy, zvuk, délka mise a připomínka přestávky
+  - profily, metoda, úroveň, písmo, zájmy, zvuk, délka mise, připomínka přestávky a denní limit mincí
   - přehled: mise, správnost napoprvé, nápovědy, obtížná slova, čas výuky a čas hry (při nečinnosti se pozastaví, je jen orientační)
   - vlastní slovníček a trénink z něj
   - záloha a obnova přes JSON s validací, smazání všech dat
@@ -129,6 +133,7 @@ Veškerý zvuk se volá klíčem, například `word.kolo`, `syllable.ko`, `instr
 ## Omezení a co zbývá
 
 - **Test na skutečném iPadu** (dotyk, Safari, hlas, instalace na plochu) ještě neproběhl. Testy běží jen v Chromiu s emulací tabletu a telefonu.
+- **Písma:** Andika (čtení) a Nunito (rozhraní), obě s licencí SIL OFL 1.1 a jen latinka + rozšířená latinka s přesným `unicode-range` (`src/styles/fonts.css`). Fredoka byla nahrazena, protože nemá znaky ě č ř ů ň ď ť.
 - **Psací písmo** je vypnuté, protože zatím nemáme ověřený a licenčně použitelný český školní font. Ve výběru písma je označené jako nedostupné.
 - **Editor obsahu** (slova, věty, příběhy a mise, import a export JSON, obnova výchozího obsahu) zatím není hotový. Vlastní slova už rodič přidat může.
 - **Vstupní sada úloh** pro doporučení úrovně zatím chybí, rodič volí úroveň ručně.
@@ -147,7 +152,8 @@ Testy prošly při posledním běhu, výsledky jsou v popisu commitu:
   - zvládnutí a plánovač
   - generátor misí pro všechny uzly obou metod
   - engine (chyba, nápověda, ukázání řešení, opakování)
-  - odměny a denní strop
+  - odměny a denní strop (i nastavitelný rodičem)
+  - nákup a prohození dalších zvířátek
   - nákup (i souběžné klepnutí)
   - péči o mazlíčka
   - ukládání a reload
@@ -158,4 +164,5 @@ Testy prošly při posledním běhu, výsledky jsou v popisu commitu:
   - chybu, nápovědu a ukázání řešení
   - více profilů a PIN
   - offline režim
+  - přepínač velkých a malých písmen a okno pro ukončení mise
   - rodičovský přehled a export zálohy

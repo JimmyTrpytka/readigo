@@ -1,4 +1,5 @@
 import type { Level, Topic } from "../content/types";
+import { DEFAULT_DAILY_CAP } from "../economy/types";
 import { DEFAULT_METHOD } from "../methods";
 import type { MethodId, WorldId } from "../methods/types";
 import type { AgeGroup, FontChoice, Pet, PetSpecies, Profile } from "./types";
@@ -56,6 +57,7 @@ export function createProfile(input: NewProfileInput, householdId: string, now: 
       breakAfterMinutes: 20,
       levelShift: 0,
       unlockedWorlds: input.unlockedWorlds ?? [],
+      dailyCoinCap: DEFAULT_DAILY_CAP,
     },
     pet: null,
     wallet: { coins: 0, xp: 0, earnedDay: "", earnedToday: 0 },
