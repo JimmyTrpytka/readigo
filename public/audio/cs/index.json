@@ -1,11 +1,16 @@
 [
+  "instr.build_letters",
   "instr.build_syllables",
   "instr.letter_by_sound",
   "instr.letter_case",
   "instr.missing_syllable",
+  "instr.pet_fix",
+  "instr.pet_mistake",
   "instr.picture_to_word",
   "instr.sentence_gap",
   "instr.sentence_order",
   "instr.sentence_picture",
-  "instr.word_to_picture"
+  "instr.story_question",
+  "instr.word_to_picture",
+  "trip.instruction"
 ]
