@@ -1,0 +1,134 @@
+import { useEffect, useRef } from "react";
+import { isWorldIncluded } from "../../app/features";
+import { navigate } from "../../app/router";
+import { audio } from "../../app/services";
+import { useActive, useApp } from "../../app/store";
+import { getMethod } from "../../domain/methods";
+import type { WorldId } from "../../domain/methods/types";
+import { isWorldUnlocked, nextNode, nodeState } from "../../domain/progress/progression";
+import { useT, type UiKey } from "../../i18n";
+import { BackButton, CoinPill, Picture } from "../common";
+import { IconCheck, IconLock, IconStar } from "../icons";
+import { PetSvg } from "../pet/PetSvg";
+
+const WORLD_ART: Record<WorldId, string[]> = {
+  letters: ["auto", "motyl", "sova"],
+  firstWords: ["pes", "dum", "mic"],
+  syllables: ["les", "sova", "malina"],
+  words: ["ryba", "lopata", "koruna"],
+  sentences: ["konik", "hora", "voda"],
+  stories: ["koruna", "drak", "vila"],
+};
+
+/** Klikatá cesta: x-pozice uzlů v procentech. */
+const ZIGZAG = [18, 50, 82, 62, 30, 50];
+
+export function MapScreen() {
+  const t = useT();
+  const profile = useActive();
+  const { household } = useApp();
+  const method = getMethod(profile.settings.methodId);
+  const next = nextNode(profile, method);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const pet = profile.pet!;
+
+  useEffect(() => {
+    nextRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, []);
+
+  return (
+    <main className="screen bg-sky map-screen">
+      <div className="container narrow stack">
+        <div className="topbar">
+          <BackButton to="home" />
+          <h1 className="title">{t("map.title")}</h1>
+          <span className="spacer" />
+          <CoinPill coins={profile.wallet.coins} />
+        </div>
+
+        {profile.customWords.length >= 3 && (
+          <button className="btn btn-lav" onClick={() => navigate("mission/custom/0")}>
+            <IconStar /> {t("map.custom")}
+          </button>
+        )}
+
+        {method.worlds.map((world, wi) => {
+          const unlocked = isWorldUnlocked(profile, method, wi);
+          const included = isWorldIncluded(household, wi);
+          return (
+            <section
+              key={world.id}
+              className={`world world-${world.id} ${unlocked && included ? "" : "world-locked"}`}
+              aria-label={t(`map.world.${world.id}` as UiKey)}
+            >
+              <header className="world-head">
+                <div className="world-art" aria-hidden>
+                  {WORLD_ART[world.id].map((a) => (
+                    <Picture key={a} id={a} />
+                  ))}
+                </div>
+                <div>
+                  <span className="world-num">{wi + 1}</span>
+                  <h2>{t(`map.world.${world.id}` as UiKey)}</h2>
+                  {!included && <span className="tag">{t("map.fullVersion")}</span>}
+                </div>
+              </header>
+              <div className="nodes" style={{ height: world.levels.length * 96 + 20 }}>
+                <svg className="path" viewBox={`0 0 100 ${world.levels.length * 96 + 20}`} preserveAspectRatio="none" aria-hidden>
+                  <polyline
+                    points={world.levels.map((_, n) => `${ZIGZAG[n % ZIGZAG.length]},${n * 96 + 48}`).join(" ")}
+                    fill="none"
+                    stroke="rgba(255,255,255,0.85)"
+                    strokeWidth="5"
+                    strokeDasharray="2 7"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+                {world.levels.map((_, n) => {
+                  const state = included ? nodeState(profile, method, wi, n) : "locked";
+                  const big = n === world.levels.length - 1;
+                  const isNext = next?.worldIdx === wi && next.nodeIndex === n;
+                  const label = `${big ? t("map.bigMission") : t("map.node", { n: n + 1 })} – ${
+                    state === "done" ? t("map.done") : state === "locked" ? t("map.locked") : ""
+                  }`;
+                  return (
+                    <div key={n} className="node-wrap" style={{ left: `${ZIGZAG[n % ZIGZAG.length]}%`, top: n * 96 + 8 }}>
+                      {isNext && (
+                        <div className="node-pet" aria-hidden>
+                          <PetSvg species={pet.species} color={pet.color} stage={pet.stage} wearing={pet.wearing} />
+                        </div>
+                      )}
+                      <button
+                        ref={isNext ? nextRef : undefined}
+                        className={`node node-${state} ${big ? "node-big" : ""} ${isNext ? "node-next" : ""}`}
+                        disabled={state === "locked"}
+                        aria-label={label}
+                        data-testid={`node-${world.id}-${n}`}
+                        onClick={() => {
+                          audio.effect("pop");
+                          navigate(`mission/${world.id}/${n}`);
+                        }}
+                      >
+                        {state === "locked" ? (
+                          <IconLock />
+                        ) : state === "done" ? (
+                          <IconCheck />
+                        ) : big ? (
+                          <IconStar />
+                        ) : (
+                          <span>{n + 1}</span>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+              {!unlocked && included && <p className="world-lock-note">{t("map.locked")}</p>}
+            </section>
+          );
+        })}
+      </div>
+    </main>
+  );
+}

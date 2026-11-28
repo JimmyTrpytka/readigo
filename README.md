@@ -1,0 +1,161 @@
+# Readigo
+
+Dobrodružná hra na čtení pro děti zhruba 5–8 let. Je určená hlavně šestiletému začínajícímu čtenáři, který už zvládne slabiky a krátká slova a potřebuje získat jistotu ve větách a krátkých textech. Dítě se učí spolu se svým mazlíčkem: plní mise na mapě, sbírá mince, stará se o mazlíčka v domečku a hledá ztracené stránky kouzelné knihy.
+
+> **Prototyp.** Obsah ani postup nejsou pedagogicky validované. Hra nenahrazuje učitele ani odborné vyšetření.
+
+## Spuštění
+
+```bash
+npm install
+npm run dev          # vývoj: http://localhost:5173
+npm run build        # produkční build do dist/ (PWA + service worker)
+npm run preview      # náhled buildu (offline režim funguje jen tady, ne v dev)
+```
+
+Kontroly:
+
+```bash
+npm run lint              # ESLint (TypeScript + React hooks)
+npm run typecheck         # tsc
+npm test                  # unit testy (Vitest)
+npm run test:e2e          # E2E (Playwright: tablet 1180×820 + telefon 390×844)
+npm run content:validate  # kontrola výukového obsahu
+npm run audio:missing     # seznam chybějících nahrávek (--csv = podklad pro mluvčího)
+```
+
+## Co funguje (stav po etapě A + B, část C a D)
+
+**Vertikální průchod (etapa B):** profil (rodič) → metoda výuky → mazlíček → mapa → mise → mince → obchod → domeček → obnovení po reloadu. Vše je pokryté E2E testem.
+
+- **Profily:** více profilů v jednom zařízení. Každý má vlastní postup, inventář, mazlíčka a dovednosti. Ukládá se jen přezdívka a volitelná věková skupina, žádné datum narození.
+- **Metody výuky** (`src/domain/methods`): analyticko-syntetická (slabiková, výchozí) a genetická (velká tiskací písmena, skládání slov z hlásek, malá písmena až v Údolí vět). Metoda určuje pořadí světů, typy úloh, velikost písmen a dělení na slabiky. Při změně metody zůstane zachovaný pokrok v dovednostech.
+- **6 světů:** Písmenková louka, Les slabik, Kamínková cesta (první slova), Ostrov slov, Údolí vět, Království příběhů. Každý svět má 4–5 uzlů a na konci velkou misi. Rodič může zvládnuté světy odemknout ručně.
+- **12 typů úloh:**
+  - skládání ze slabik (KO–LO) a z písmen; přetažením, klepnutím i klávesnicí
+  - slovo → obrázek, obrázek → slovo (podobná slova jako rozlišovače), chybějící slabika
+  - písmeno podle slova, velké ↔ malé písmeno
+  - věta → obrázek, doplnění slova do věty, řazení slov ve větě (víc správných pořadí)
+  - otázky k příběhu (doslovné i jednoduché odvození)
+  - **mazlíček se splete:** mazlíček přečte slovo, dítě posoudí, jestli správně, a případně ho opraví
+- **Adaptivita** (`src/domain/adaptive`):
+  - Sleduje se správnost napoprvé, nápovědy a pokusy, nikdy rychlost.
+  - Mix úloh v misi je 60 % aktuální učivo, 25 % slabší položky a 15 % opakování.
+  - Zvládnutí vyžaduje 3 úspěchy napoprvé ve 2 různých typech úloh a ve 2 různých dnech.
+  - Po chybě přijde stejná položka později v jiné podobě.
+  - Rodič může obtížnost ručně posunout (lehčí / těžší) nebo označit slovo jako zvládnuté.
+- **Chyby bez trestu:** první chyba vede k laskavé výzvě, druhá k ukázání řešení. Mince se nikdy neberou.
+- **Ekonomika:**
+  - Odměny: 2 mince za úlohu, 10 za misi, 30 za velkou misi.
+  - Opakovaná mise dává mince jen za úlohy, denní strop je 150 mincí.
+  - Nákup je atomický (transakce IndexedDB) a zůstatek nikdy neklesne pod nulu.
+- **Obchod:** 26 předmětů v 6 kategoriích za 5–100 mincí. Jídlo se spotřebovává, ostatní věci má dítě natrvalo.
+- **Domeček:**
+  - Péče o mazlíčka: krmení, hraní, pohlazení, oblékání a zařizování pokojíku.
+  - Velké mise odemykají větší domeček, zahradu, vyrůstání mazlíčka a jeho nové kousky (třpyt, tanec, záře, duha).
+  - Mazlíček nikdy netrpí: jeho radost má spodní hranici.
+- **Kouzelná kniha:** příběhová linka o 6 kapitolách. Každou odemkne velká mise jednoho světa.
+- **Album slov:** slovo, které dítě přečte samo napoprvé, se objeví jako karta. Po zvládnutí dostane karta zlatý rámeček.
+- **Čtení s rodičem:** dítě čte nahlas a rodič na konci podrží tlačítko „Přečetl/a“. Mikrofon se nepoužívá.
+- **Balíme na výlet:** čtení v rámci péče. Dítě přečte lísteček a vybere věci do batohu.
+- **Rodičovská sekce** (za lokálním PINem):
+  - profily, metoda, úroveň, písmo, zájmy, zvuk, délka mise a připomínka přestávky
+  - přehled: mise, správnost napoprvé, nápovědy, obtížná slova, čas výuky a čas hry (při nečinnosti se pozastaví, je jen orientační)
+  - vlastní slovníček a trénink z něj
+  - záloha a obnova přes JSON s validací, smazání všech dat
+- **PWA:** manifest, ikony a service worker. Hra se dá nainstalovat na plochu a po prvním načtení funguje offline.
+
+## Architektura
+
+```
+src/
+  domain/      čistá logika bez Reactu a bez platformních API (testovaná)
+    content/     typy a validace obsahu
+    methods/     metody výuky (konfigurace)
+    language/    jazykové moduly (grafémy, velikost písmen; slabiky jen z dat)
+    mission/     generátor misí, engine (průběh, nápovědy, opakování po chybě)
+    adaptive/    dovednosti, zvládnutí, plánovač 60/25/15
+    economy/     odměny, denní strop, nákupy
+    progress/    odemykání, milníky, dokončení mise
+    pet/         péče o mazlíčka
+    profile/     schéma profilu, domácnosti (family/school), skupin
+    backup/      formát a validace zálohy (zod)
+  content/     seed obsah (cs) + katalog obchodu
+  platform/    úložiště (Dexie/IndexedDB) a zvuk (TTS, nahrávky, efekty)
+  audio/       manifest audio klíčů
+  app/         stav aplikace, router (hash), služby, feature flagy
+  ui/          obrazovky, úlohy, mazlíček (SVG), ikony
+  art/         ilustrace (vlastní SVG, jednotný styl – viz art/README.md)
+  i18n/        texty rozhraní (cs, en – en je zatím částečný)
+```
+
+- **Oddělení vrstev:** UI volá doménu (čisté funkce) a platformu jen přes `app/services.ts`. Pro Capacitor (iOS/Android) se vymění jen platformní implementace (úložiště, zvuk). Build používá relativní cesty (`base: "./"`) a hash router, takže funguje i z `file://`.
+- **Rodina a škola:** `Household.mode` (`family` | `school`), `Group` (třída) a `Profile.groupId` jsou připravené ve schématu. MVP používá jen rodinný režim, školní režim půjde přidat bez přepisu profilů.
+- **Plná verze:** feature flag v `app/features.ts` (`Household.entitlement`). Bezplatná ukázka obsahuje první 2 světy. Výchozí hodnota je `full`. Platby nejsou implementované.
+- **Jazyky:** jazyk rozhraní (`i18n/`), jazyk výuky (`ContentPack.lang`), dělení na slabiky (ručně v datech) a jazykový modul (`domain/language`) jsou oddělené. Angličtina má modul i částečné UI; obsahový balíček EN zatím chybí.
+
+## Přidávání obsahu
+
+Obsah je v `src/content/cs/` jako typovaná data:
+
+- `words.ts`: `w(id, text, slabiky, úroveň, témata, podobná)`. Slabiky se zapisují **ručně**, test hlídá, že po spojení dají přesně slovo. Ilustrace má stejné `id` v `src/art/words.tsx`.
+- `sentences.ts`: věta, obrázek, rozlišovací obrázky, doplňování (vynechává se slovo z obrázku, aby bylo zadání jednoznačné) a další přijatelná pořadí slov.
+- `stories.ts`: příběhy (2–5 vět) s otázkami, kapitoly kouzelné knihy a texty pro čtení s rodičem.
+- `letters.ts`: písmena, jejich názvy, opěrná slova a příznak nespolehlivé TTS hlásky.
+
+Po úpravě spusťte `npm run content:validate` a `npm test`. Kontroluje se:
+
+- unikátní ID
+- odpověď je mezi možnostmi a možnosti se neopakují
+- existence obrázků
+- slabiky
+- alternativní pořadí slov
+
+Formát unese rozšíření na 100 slov, 60 vět a 15 příběhů bez úprav kódu.
+
+Vlastní slova přidává rodič v aplikaci (Pro rodiče → Slovníček). Mohou být i bez obrázku, pak se zobrazují jen textově.
+
+## Zvuk a nahrávky
+
+Veškerý zvuk se volá klíčem, například `word.kolo`, `syllable.ko`, `instr.build_syllables` nebo `letter.m.sound`. Úplný seznam klíčů je v `src/audio/manifest.ts`.
+
+1. Když existuje nahrávka `public/audio/cs/<klíč>.mp3` a je uvedená v `public/audio/cs/index.json`, přehraje se nahrávka.
+2. Jinak se použije systémový český hlas (Web Speech API), pokud je k dispozici.
+3. **Izolované hlásky** (`letter.*.sound` u souhlásek) systémový hlas vyslovuje chybně, třeba „em“ místo „m“. Jsou proto označené `ttsOk: false` a bez nahrávky se nikdy nepřehrají jako vzor. Místo nich zazní opěrné slovo („m, jako malina“).
+4. Když hlas chybí, pokyn je napsaný, úloha má obrazovou podobu a rodič v nastavení uvidí návod, jak doinstalovat český hlas.
+
+`npm run audio:missing` vypíše, co je potřeba nahrát, a nutné nahrávky uvede zvlášť. S přepínačem `--csv` vznikne podklad pro ElevenLabs nebo mluvčího. Hudba a zvukové efekty se syntetizují ve WebAudio (bez souborů) a dají se vypnout zvlášť.
+
+## Omezení a co zbývá
+
+- **Test na skutečném iPadu** (dotyk, Safari, hlas, instalace na plochu) ještě neproběhl. Testy běží jen v Chromiu s emulací tabletu a telefonu.
+- **Psací písmo** je vypnuté, protože zatím nemáme ověřený a licenčně použitelný český školní font. Ve výběru písma je označené jako nedostupné.
+- **Editor obsahu** (slova, věty, příběhy a mise, import a export JSON, obnova výchozího obsahu) zatím není hotový. Vlastní slova už rodič přidat může.
+- **Vstupní sada úloh** pro doporučení úrovně zatím chybí, rodič volí úroveň ručně.
+- **Angličtina:** UI je přeložené jen částečně a obsahový balíček EN chybí.
+- **Nahrávky:** zatím žádné. Běží systémový TTS a izolované hlásky se nahrazují opěrným slovem.
+- Svět Písmenková louka má jen základ: hlásky bez nahrávek a bez dlouhých samohlásek Á, É, Í…
+- **Capacitor** není přidaný, architektura je na něj jen připravená.
+- **Školní režim** je připravený ve schématu, ale v UI není.
+
+## Testy
+
+Testy prošly při posledním běhu, výsledky jsou v popisu commitu:
+
+- Unit testy (Vitest) pokrývají:
+  - validaci obsahu
+  - zvládnutí a plánovač
+  - generátor misí pro všechny uzly obou metod
+  - engine (chyba, nápověda, ukázání řešení, opakování)
+  - odměny a denní strop
+  - nákup (i souběžné klepnutí)
+  - péči o mazlíčka
+  - ukládání a reload
+  - zálohy (platné i poškozené)
+  - audio manifest a i18n
+- E2E testy (Playwright) běží na tabletu i telefonu a pokrývají:
+  - vertikální průchod
+  - chybu, nápovědu a ukázání řešení
+  - více profilů a PIN
+  - offline režim
+  - rodičovský přehled a export zálohy
