@@ -16,10 +16,12 @@ import type {
   StoryQuestionTask,
   Task,
   WordToPictureTask,
+  WordHuntTask,
 } from "../../domain/mission/types";
 import type { Pet } from "../../domain/profile/types";
 import { useT } from "../../i18n";
-import { Picture, ReadText } from "../common";
+import { WORD_ART } from "../../art/words";
+import { ItemPicture, Picture, ReadText } from "../common";
 import { IconBulb, IconSpeaker, IconThumbDown, IconThumbUp, OkBadge, RetryBadge } from "../icons";
 import { PetSvg } from "../pet/PetSvg";
 import { BuildBoard } from "./BuildBoard";
@@ -612,6 +614,101 @@ export function PetMistake({ task, revealed, locked, pet, onAnswer, onHint }: Ta
   );
 }
 
+// ---------- najdi všechna slova ----------
+
+/** České tvary: 1 slovo, 2–4 slova, 5+ slov. */
+const slov = (n: number) => (n === 1 ? "slovo" : n >= 2 && n <= 4 ? "slova" : "slov");
+
+export function WordHunt({ task, revealed, locked, onAnswer, onHint }: TaskProps<WordHuntTask>) {
+  const t = useT();
+  const [found, setFound] = useState<string[]>([]);
+  const [wrong, setWrong] = useState<string[]>([]);
+  const [hinted, setHinted] = useState<string | null>(null);
+  const need = task.targets.length;
+  const done = revealed ? task.targets : found;
+  const left = need - done.length;
+
+  const tap = (w: string) => {
+    if (locked || revealed || found.includes(w) || wrong.includes(w)) return;
+    if (task.targets.includes(w)) {
+      audio.effect("pop");
+      void audio.speak(w);
+      const next = [...found, w];
+      setFound(next);
+      setHinted(null);
+      if (next.length === need) onAnswer(true);
+    } else {
+      audio.effect("retry");
+      setWrong((x) => [...x, w]);
+      // jen první omyl se počítá jako chyba (parťák povzbudí); další už úlohu neukončí
+      if (wrong.length === 0) onAnswer(false);
+    }
+  };
+
+  return (
+    <div className="task-body hunt">
+      <div className="hunt-head">
+        {task.kind === "grapheme" ? (
+          <span className="hunt-grapheme read no-upper" aria-label={task.label}>
+            {task.label}
+          </span>
+        ) : (
+          <>
+            {task.icon && <AnyPicture id={task.icon} className="hunt-icon" />}
+            <span className="hunt-label">{task.label}</span>
+          </>
+        )}
+      </div>
+      <div className="hunt-counter" aria-live="polite" data-testid="hunt-counter">
+        <span>
+          {t("hunt.find", { n: need, slov: slov(need) })}
+          {" · "}
+          <b>{left > 0 ? t("hunt.left", { n: left }) : t("hunt.allFound")}</b>
+        </span>
+        <span className="hunt-dots" aria-hidden>
+          {task.targets.map((_, i) => (
+            <i key={i} className={i < done.length ? "on" : ""} />
+          ))}
+        </span>
+      </div>
+      <div className="hunt-grid">
+        {task.words.map((w) => {
+          const isFound = done.includes(w);
+          const isWrong = wrong.includes(w);
+          return (
+            <button
+              type="button"
+              key={w}
+              className={`hunt-word read ${isFound ? "found" : ""} ${isWrong ? "nope" : ""} ${hinted === w ? "hinted" : ""}`}
+              data-word={w}
+              disabled={locked || isFound || isWrong}
+              onClick={() => tap(w)}
+            >
+              {w}
+              {isFound && <OkBadge className="option-mark" />}
+              {isWrong && <RetryBadge className="option-mark" />}
+            </button>
+          );
+        })}
+      </div>
+      <div className="task-tools">
+        <HintButton
+          onClick={() => {
+            onHint();
+            setHinted(task.targets.find((x) => !found.includes(x)) ?? null);
+          }}
+          disabled={locked || revealed || left === 0}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Obrázek slova nebo předmětu podle id. */
+function AnyPicture({ id, className }: { id: string; className?: string }) {
+  return WORD_ART[id] ? <Picture id={id} className={className} /> : <ItemPicture id={id} className={className} />;
+}
+
 export function TaskView(props: TaskProps<Task>) {
   const { task } = props;
   switch (task.type) {
@@ -638,5 +735,7 @@ export function TaskView(props: TaskProps<Task>) {
       return <StoryQuestion {...props} task={task} />;
     case "pet-mistake":
       return <PetMistake {...props} task={task} />;
+    case "word-hunt":
+      return <WordHunt {...props} task={task} />;
   }
 }

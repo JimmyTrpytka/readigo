@@ -134,6 +134,12 @@ function assertSolvable(t: Task) {
     case "pet-mistake":
       if (!t.petCorrect) expect(t.fixOptions.map(lower)).toContain(lower(t.text));
       break;
+    case "word-hunt":
+      expect(t.targets.length, "hunt targets").toBeGreaterThanOrEqual(3);
+      for (const w of t.targets) expect(t.words).toContain(w);
+      expect(new Set(t.words).size, "hunt unique words").toBe(t.words.length);
+      expect(t.words.length).toBeGreaterThan(t.targets.length);
+      break;
     default:
       expect(t.options, t.type).toContain(t.answer);
       expect(new Set(t.options).size, `${t.type} unique options`).toBe(t.options.length);

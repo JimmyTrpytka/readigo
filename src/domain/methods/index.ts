@@ -17,7 +17,7 @@ export const ANALYTIC_SYNTHETIC: ReadingMethod = {
         { type: "letter-by-sound", weight: 3 },
         { type: "letter-case", weight: 2 },
       ],
-      levels: [1, 1, 1, 1],
+      levels: [1, 1, 1, 1, 1, 1],
       syllableSeparators: "never",
       textCase: "sentence",
     },
@@ -28,7 +28,7 @@ export const ANALYTIC_SYNTHETIC: ReadingMethod = {
         { type: "missing-syllable", weight: 2 },
         { type: "word-to-picture", weight: 1 },
       ],
-      levels: [2, 2, 3, 3, 3],
+      levels: [2, 2, 2, 2, 3, 3, 3, 3],
       syllableSeparators: "always",
       textCase: "sentence",
     },
@@ -39,37 +39,54 @@ export const ANALYTIC_SYNTHETIC: ReadingMethod = {
         { type: "picture-to-word", weight: 3 },
         { type: "syllable-build", weight: 2 },
       ],
-      levels: [1, 2, 2, 3],
+      levels: [1, 1, 2, 2, 2, 3, 3, 3],
       syllableSeparators: "fading",
       textCase: "sentence",
     },
     {
       id: "words",
       tasks: [
+        { type: "word-hunt", weight: 2 },
         { type: "picture-to-word", weight: 3 },
         { type: "word-to-picture", weight: 2 },
         { type: "missing-syllable", weight: 2 },
         { type: "syllable-build", weight: 1 },
       ],
-      levels: [3, 3, 4, 4, 4],
+      levels: [3, 3, 3, 3, 4, 4, 4, 4],
       syllableSeparators: "never",
       textCase: "sentence",
     },
     {
       id: "sentences",
       tasks: [
+        { type: "word-hunt", weight: 1 },
         { type: "sentence-picture", weight: 3 },
         { type: "sentence-gap", weight: 2 },
         { type: "sentence-order", weight: 2 },
       ],
-      levels: [1, 1, 2, 3, 4],
+      levels: [1, 1, 1, 2, 2, 3, 3, 4],
       syllableSeparators: "never",
       textCase: "sentence",
     },
     {
       id: "stories",
       tasks: [{ type: "story-question", weight: 1 }],
-      levels: [1, 2, 3, 4, 4],
+      levels: [1, 1, 2, 3, 4, 4],
+      syllableSeparators: "never",
+      textCase: "sentence",
+    },
+  ],
+  bonusWorlds: [
+    {
+      id: "bonus",
+      // každá bonusová mise procvičí jedno méně obvyklé písmeno nebo měkčení
+      tasks: [{ type: "word-hunt", weight: 1 }],
+      levels: [2, 2, 3, 3, 4],
+      huntFocus: ["g-ch", "g-x", "g-y", "g-dtn-e", "g-dtn-i"],
+      nodeLabels: ["CH", "X", "Y", "DĚ", "DI"],
+      unlockAfter: ["firstWords", "firstWords", "words", "words", "sentences"],
+      taskCount: 5,
+      noBig: true,
       syllableSeparators: "never",
       textCase: "sentence",
     },
@@ -90,7 +107,7 @@ export const GENETIC: ReadingMethod = {
     {
       id: "letters",
       tasks: [{ type: "letter-by-sound", weight: 1 }],
-      levels: [1, 1, 1, 1],
+      levels: [1, 1, 1, 1, 1, 1],
       syllableSeparators: "never",
       textCase: "upper",
     },
@@ -101,18 +118,19 @@ export const GENETIC: ReadingMethod = {
         { type: "word-to-picture", weight: 2 },
         { type: "picture-to-word", weight: 1 },
       ],
-      levels: [1, 1, 2, 2, 2],
+      levels: [1, 1, 1, 2, 2, 2, 2, 2],
       syllableSeparators: "never",
       textCase: "upper",
     },
     {
       id: "words",
       tasks: [
+        { type: "word-hunt", weight: 2 },
         { type: "letter-build", weight: 2 },
         { type: "picture-to-word", weight: 3 },
         { type: "word-to-picture", weight: 2 },
       ],
-      levels: [2, 3, 3, 4, 4],
+      levels: [2, 2, 3, 3, 3, 4, 4, 4],
       syllableSeparators: "never",
       textCase: "upper",
     },
@@ -122,19 +140,20 @@ export const GENETIC: ReadingMethod = {
         { type: "syllable-build", weight: 3 },
         { type: "missing-syllable", weight: 2 },
       ],
-      levels: [2, 3, 3, 4],
+      levels: [2, 2, 3, 3, 3, 4],
       syllableSeparators: "fading",
       textCase: "upper",
     },
     {
       id: "sentences",
       tasks: [
+        { type: "word-hunt", weight: 1 },
         { type: "sentence-picture", weight: 3 },
         { type: "sentence-gap", weight: 2 },
         { type: "sentence-order", weight: 2 },
         { type: "letter-case", weight: 1 },
       ],
-      levels: [1, 1, 2, 3, 4],
+      levels: [1, 1, 1, 2, 2, 3, 3, 4],
       syllableSeparators: "never",
       // zde se přechází na malá písmena
       textCase: "sentence",
@@ -142,9 +161,24 @@ export const GENETIC: ReadingMethod = {
     {
       id: "stories",
       tasks: [{ type: "story-question", weight: 1 }],
-      levels: [1, 2, 3, 4, 4],
+      levels: [1, 1, 2, 3, 4, 4],
       syllableSeparators: "never",
       textCase: "sentence",
+    },
+  ],
+  bonusWorlds: [
+    {
+      id: "bonus",
+      // každá bonusová mise procvičí jedno méně obvyklé písmeno nebo měkčení
+      tasks: [{ type: "word-hunt", weight: 1 }],
+      levels: [2, 2, 3, 3, 4],
+      huntFocus: ["g-ch", "g-x", "g-y", "g-dtn-e", "g-dtn-i"],
+      nodeLabels: ["CH", "X", "Y", "DĚ", "DI"],
+      unlockAfter: ["firstWords", "firstWords", "words", "words", "sentences"],
+      taskCount: 5,
+      noBig: true,
+      syllableSeparators: "never",
+      textCase: "upper",
     },
   ],
 };
@@ -159,6 +193,15 @@ export const DEFAULT_METHOD: MethodId = "analytic-synthetic";
 export function getMethod(id: MethodId): ReadingMethod {
   return METHODS[id] ?? ANALYTIC_SYNTHETIC;
 }
+
+/**
+ * Počty misí ve světech před rozšířením (verze postupu 1). Slouží k převodu
+ * rozehraného postupu: kdo měl splněnou tehdejší velkou misi, má svět hotový.
+ */
+export const LEGACY_WORLD_LENGTHS: Record<MethodId, Partial<Record<WorldId, number>>> = {
+  "analytic-synthetic": { letters: 4, syllables: 5, firstWords: 4, words: 5, sentences: 5, stories: 5 },
+  genetic: { letters: 4, firstWords: 5, words: 5, syllables: 4, sentences: 5, stories: 5 },
+};
 
 export function worldIndex(method: ReadingMethod, worldId: WorldId): number {
   return method.worlds.findIndex((w) => w.id === worldId);

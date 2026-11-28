@@ -63,11 +63,35 @@ export function validatePack(pack: ContentPack, knownImages?: Set<string>): Cont
   for (const s of pack.sentences) {
     dup(`sentence:${s.id}`);
     issues.push(...validateSentence(s, images));
-    if (s.pictureText) {
-      // rozhodující slovo musí být až na konci, jinak dítěti stačí přečíst začátek
-      const last = s.pictureText.replace(/[.!?]$/, "").split(" ").pop()!.toLocaleLowerCase(pack.lang);
+    for (const [pos, text] of Object.entries(s.pictureVariants ?? {})) {
+      // slovo z obrázku musí být přesně tam, kde varianta tvrdí – hra pozice střídá
+      const words = text.replace(/[.!?]$/, "").toLocaleLowerCase(pack.lang).split(" ");
       const expected = imageWord.get(s.image);
-      if (expected && last !== expected) issues.push({ id: s.id, message: `picture_text_must_end_with:${expected}` });
+      if (!expected) continue;
+      const at = words.indexOf(expected);
+      const ok = pos === "start" ? at === 0 : pos === "end" ? at === words.length - 1 : at > 0 && at < words.length - 1;
+      if (!ok) issues.push({ id: s.id, message: `picture_variant_${pos}_position:${expected}` });
+      for (const d of s.distractorImages)
+        if (imageWord.has(d) && words.includes(imageWord.get(d)!)) issues.push({ id: s.id, message: `picture_variant_${pos}_mentions:${d}` });
+    }
+  }
+  // najdi všechna slova: jednoznačné sady
+  const topicOwner = new Map<string, string>();
+  for (const h of pack.hunts ?? []) {
+    dup(`hunt:${h.id}`);
+    if (h.targets.length < 5) issues.push({ id: h.id, message: "hunt_needs_5_targets" });
+    if (h.kind === "grapheme") {
+      const gs = (h.grapheme ?? "").split("|").filter(Boolean);
+      const has = (w: string) => gs.some((g) => w.toLocaleLowerCase(pack.lang).includes(g));
+      for (const w of h.targets) if (!has(w)) issues.push({ id: h.id, message: `hunt_target_without_grapheme:${w}` });
+      for (const w of h.others ?? []) if (has(w)) issues.push({ id: h.id, message: `hunt_other_with_grapheme:${w}` });
+      if ((h.others ?? []).length < 5) issues.push({ id: h.id, message: "hunt_needs_5_others" });
+    } else {
+      for (const w of h.targets) {
+        const owner = topicOwner.get(w);
+        if (owner && owner !== h.id) issues.push({ id: h.id, message: `hunt_word_in_two_topics:${w}` });
+        topicOwner.set(w, h.id);
+      }
     }
   }
   for (const st of pack.stories) {

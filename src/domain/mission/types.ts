@@ -10,7 +10,8 @@ export type TaskType =
   | "sentence-gap"
   | "sentence-order"
   | "story-question"
-  | "pet-mistake";
+  | "pet-mistake"
+  | "word-hunt";
 
 interface TaskBase {
   /** Unikátní v rámci mise. */
@@ -134,6 +135,17 @@ export interface PetMistakeTask extends TaskBase {
   fixOptions: string[];
 }
 
+/** Najdi všechna slova k tématu / s písmenem. Počet hledaných je vidět. */
+export interface WordHuntTask extends TaskBase {
+  type: "word-hunt";
+  huntId: string;
+  kind: "topic" | "grapheme";
+  label: string;
+  icon?: string;
+  words: string[];
+  targets: string[];
+}
+
 export type Task =
   | BuildTask
   | WordToPictureTask
@@ -145,7 +157,8 @@ export type Task =
   | SentenceGapTask
   | SentenceOrderTask
   | StoryQuestionTask
-  | PetMistakeTask;
+  | PetMistakeTask
+  | WordHuntTask;
 
 export interface TaskResult {
   taskId: string;

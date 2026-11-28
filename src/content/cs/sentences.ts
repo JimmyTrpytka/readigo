@@ -85,39 +85,67 @@ const BASE_SENTENCES: SentenceItem[] = [
   s("s30", "Měsíc svítí v noci.", 4, ["space"], "mesic", ["hvezda", "raketa"], { index: 0, options: ["Měsíc", "Město", "Míč"] }, [["V", "noci", "svítí", "měsíc"]]),
 ];
 
-/** Věty pro úlohu s obrázkem: rozhodující slovo až na konci (viz SentenceItem.pictureText). */
-const PICTURE_TEXT: Record<string, string> = {
-  s01: "S míčem si hraje pes.",
-  s02: "Na kopec jede kolo.",
-  s03: "Na stromě sedí sova.",
-  s04: "Ve vodě plave ryba.",
-  s05: "Trávu jí koza.",
-  s06: "Hustou srst má lama.",
-  s07: "Rychle jede auto.",
-  s08: "Kouzelnou hůlku má víla.",
-  s09: "K Měsíci letí raketa.",
-  s10: "Mléko pije kočka.",
-  s11: "Velkou hřívu má lev.",
-  s12: "Nad lesem letí drak.",
-  s13: "Na stole leží banán.",
-  s14: "Na kytce sedí vosa.",
-  s15: "Barevná křídla má motýl.",
-  s16: "Do města jede vlak.",
-  s17: "Dlouhý krk má žirafa.",
-  s18: "Po louce běží koník.",
-  s19: "Nové šaty má panenka.",
-  s20: "Do branky letí míč.",
-  s21: "Na nebi svítí hvězda.",
-  s22: "Dlouhý ocas má dinosaurus.",
-  s23: "V dílně visí pila.",
-  s24: "Až do mraků sahá hora.",
-  s25: "Ze zlata je koruna.",
-  s26: "Na noze je bota.",
-  s27: "Na stromě zpívá kos.",
-  s28: "Pět prstů má ruka.",
-  s29: "Červenou střechu má dům.",
-  s30: "V noci svítí měsíc.",
+/**
+ * Varianty vět pro úlohu „přečti větu a vyber obrázek“. Rozhodující slovo
+ * (slovo z obrázku, v 1. pádě) je jednou na začátku, jindy uprostřed nebo na
+ * konci – hra je střídá, aby dítě nemohlo číst jen první nebo poslední slovo.
+ */
+const V: Record<string, [start: string, middle: string | null, end: string]> = {
+  // úroveň 1–2 (krátké věty)
+  e01: ["Pes je tady.", "Ten pes je tady.", "To je pes."],
+  e02: ["Kolo je tady.", "To kolo je tady.", "Tady je kolo."],
+  e03: ["Sova je tady.", "Ta sova je tam.", "To je sova."],
+  e04: ["Les je tam.", "Ten les je tam.", "Tam je les."],
+  e05: ["Koza je tady.", "Ta koza je tady.", "Tady je koza."],
+  e06: ["Ryba je tam.", "Ta ryba je tam.", "To je ryba."],
+  e07: ["Hora je tam.", "Ta hora je tam.", "Tam je hora."],
+  e08: ["Lama je tady.", "Ta lama je tady.", "To je lama."],
+  e09: ["Bota je tady.", "Ta bota je tady.", "Tady je bota."],
+  e10: ["Auto je tady.", "To auto je tady.", "To je auto."],
+  e11: ["Kolo má máma.", null, "Máma má kolo."],
+  e12: ["Míč má Tom.", null, "Tom má míč."],
+  e13: ["Auto má Ema.", null, "Ema má auto."],
+  e14: ["Vlak má táta.", null, "Táta má vlak."],
+  e15: ["Banán má Lea.", null, "Lea má banán."],
+  e16: ["Nos má pes.", null, "Pes má nos."],
+  e17: ["Dům vidí Ota.", null, "Ota vidí dům."],
+  e18: ["Šaty nese Ema.", null, "Ema nese šaty."],
+  e19: ["Strom máme velký.", null, "Máme velký strom."],
+  e20: ["Měsíc je na nebi.", null, "Na nebi je měsíc."],
+  // úroveň 3–4
+  s01: ["Pes má míč.", "Malý pes má míč.", "S míčem si hraje pes."],
+  s02: ["Kolo jede na kopec.", "Modré kolo jede na kopec.", "Na kopec jede kolo."],
+  s03: ["Sova sedí na stromě.", "Malá sova sedí na stromě.", "Na stromě sedí sova."],
+  s04: ["Ryba je ve vodě.", "Malá ryba je ve vodě.", "Ve vodě plave ryba."],
+  s05: ["Koza jí trávu.", "Bílá koza jí trávu.", "Trávu jí koza."],
+  s06: ["Lama má hustou srst.", "Ta lama má hustou srst.", "Hustou srst má lama."],
+  s07: ["Auto jede rychle.", "Červené auto jede rychle.", "Rychle jede auto."],
+  s08: ["Víla má kouzelnou hůlku.", "Hodná víla má kouzelnou hůlku.", "Kouzelnou hůlku má víla."],
+  s09: ["Raketa letí k Měsíci.", "Velká raketa letí k Měsíci.", "K Měsíci letí raketa."],
+  s10: ["Kočka pije mléko.", "Malá kočka pije mléko.", "Mléko pije kočka."],
+  s11: ["Lev má velkou hřívu.", "Velký lev má hřívu.", "Velkou hřívu má lev."],
+  s12: ["Drak letí nad lesem.", "Zelený drak letí nad lesem.", "Nad lesem letí drak."],
+  s13: ["Banán leží na stole.", "Žlutý banán leží na stole.", "Na stole leží banán."],
+  s14: ["Vosa sedí na kytce.", "Malá vosa sedí na kytce.", "Na kytce sedí vosa."],
+  s15: ["Motýl má barevná křídla.", "Pestrý motýl má křídla.", "Barevná křídla má motýl."],
+  s16: ["Vlak jede do města.", "Dlouhý vlak jede do města.", "Do města jede vlak."],
+  s17: ["Žirafa má dlouhý krk.", "Vysoká žirafa má dlouhý krk.", "Dlouhý krk má žirafa."],
+  s18: ["Koník běží po louce.", "Hnědý koník běží po louce.", "Po louce běží koník."],
+  s19: ["Panenka má nové šaty.", "Nová panenka má šaty.", "Nové šaty má panenka."],
+  s20: ["Míč letí do branky.", "Kulatý míč letí do branky.", "Do branky letí míč."],
+  s21: ["Hvězda svítí na nebi.", "Malá hvězda svítí na nebi.", "Na nebi svítí hvězda."],
+  s22: ["Dinosaurus je velký.", "Velký dinosaurus má dlouhý ocas.", "Dlouhý ocas má dinosaurus."],
+  s23: ["Pila visí v dílně.", "Ostrá pila visí v dílně.", "V dílně visí pila."],
+  s24: ["Hora sahá až do mraků.", "Vysoká hora sahá do mraků.", "Až do mraků sahá hora."],
+  s25: ["Koruna je ze zlata.", "Ta koruna je ze zlata.", "Ze zlata je koruna."],
+  s26: ["Bota je na noze.", "Nová bota je na noze.", "Na noze je bota."],
+  s27: ["Kos zpívá na stromě.", "Černý kos zpívá na stromě.", "Na stromě zpívá kos."],
+  s28: ["Ruka má pět prstů.", "Moje ruka má pět prstů.", "Pět prstů má ruka."],
+  s29: ["Dům má červenou střechu.", "Malý dům má červenou střechu.", "Červenou střechu má dům."],
+  s30: ["Měsíc svítí v noci.", "Bílý měsíc svítí v noci.", "V noci svítí měsíc."],
 };
 
-// Lehké věty (e..) už mají slovo z obrázku na konci, takže je text sám sobě větou k obrázku.
-export const CS_SENTENCES: SentenceItem[] = BASE_SENTENCES.map((x) => ({ ...x, pictureText: PICTURE_TEXT[x.id] ?? x.text }));
+export const CS_SENTENCES: SentenceItem[] = BASE_SENTENCES.map((x) => {
+  const v = V[x.id];
+  return v ? { ...x, pictureVariants: { start: v[0], ...(v[1] ? { middle: v[1] } : {}), end: v[2] } } : x;
+});

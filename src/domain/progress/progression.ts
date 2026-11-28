@@ -2,8 +2,8 @@ import { applyResult, emptySkill, type SkillRecord, skillStatus } from "../adapt
 import type { Level } from "../content/types";
 import { credit, missionCoins, type Reward } from "../economy/rewards";
 import type { RewardConfig } from "../economy/types";
-import { getMethod } from "../methods";
-import type { ReadingMethod, WorldId } from "../methods/types";
+import { getMethod, LEGACY_WORLD_LENGTHS } from "../methods";
+import type { ReadingMethod, WorldConfig, WorldId } from "../methods/types";
 import type { MissionPlan, TaskResult } from "../mission/types";
 import type { Profile } from "../profile/types";
 
@@ -38,6 +38,50 @@ export function nodeState(profile: Profile, method: ReadingMethod, worldIdx: num
   if (!world) return "locked";
   if (profile.progress[nodeKey(world.id, nodeIndex)]) return "done";
   return isNodeUnlocked(profile, method, worldIdx, nodeIndex) ? "open" : "locked";
+}
+
+// ---------- bonusové mise ----------
+
+/** Bonusový svět metody (nebo null). */
+export function bonusWorld(method: ReadingMethod, worldId: string): WorldConfig | null {
+  return method.bonusWorlds?.find((w) => w.id === worldId) ?? null;
+}
+
+/** Bonusová mise se otevře, když je hotový (nebo přeskočený) svět, po kterém následuje. */
+export function bonusNodeState(profile: Profile, method: ReadingMethod, world: WorldConfig, nodeIndex: number): NodeState {
+  if (profile.progress[nodeKey(world.id, nodeIndex)]) return "done";
+  const after = world.unlockAfter?.[nodeIndex];
+  const idx = after ? method.worlds.findIndex((w) => w.id === after) : -1;
+  if (idx < 0) return "open";
+  const w = method.worlds[idx]!;
+  const finished = !!profile.progress[nodeKey(w.id, w.levels.length - 1)];
+  return finished || isWorldUnlocked(profile, method, idx + 1) ? "open" : "locked";
+}
+
+// ---------- převod starého postupu ----------
+
+export const PROGRESS_VERSION = 2;
+
+/**
+ * Světy se prodloužily (víc misí). Kdo měl splněnou tehdejší velkou misi,
+ * má hotovou i novou velkou misi – další svět mu zůstane odemčený a nové
+ * mise uprostřed si může zahrát.
+ */
+export function migrateProgress(profile: Profile): Profile {
+  if ((profile.progressVersion ?? 1) >= PROGRESS_VERSION) return profile;
+  const method = getMethod(profile.settings.methodId);
+  const legacy = LEGACY_WORLD_LENGTHS[method.id] ?? {};
+  const progress = { ...profile.progress };
+  // velké mise se počítají u obou metod (dítě mohlo metodu měnit)
+  for (const m of Object.values(LEGACY_WORLD_LENGTHS))
+    for (const [wid, oldLen] of Object.entries(m)) {
+      const w = method.worlds.find((x) => x.id === wid);
+      const oldBig = progress[nodeKey(wid, oldLen - 1)];
+      if (!w || !oldBig || legacy[wid as WorldId] !== oldLen) continue;
+      const newBig = nodeKey(wid, w.levels.length - 1);
+      if (!progress[newBig]) progress[newBig] = { ...oldBig };
+    }
+  return { ...profile, progress, progressVersion: PROGRESS_VERSION };
 }
 
 /** Další doporučený uzel (první otevřený nesplněný). */

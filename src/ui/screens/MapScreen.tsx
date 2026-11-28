@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { isWorldIncluded } from "../../app/features";
 import { navigate } from "../../app/router";
 import { audio } from "../../app/services";
@@ -6,8 +6,8 @@ import { useActive, useApp } from "../../app/store";
 import { missionCoins } from "../../domain/economy/rewards";
 import { rewardConfigFor } from "../../domain/economy/types";
 import { getMethod } from "../../domain/methods";
-import type { WorldId } from "../../domain/methods/types";
-import { isWorldUnlocked, nextNode, nodeState } from "../../domain/progress/progression";
+import type { WorldConfig, WorldId } from "../../domain/methods/types";
+import { bonusNodeState, isWorldUnlocked, nextNode, nodeState } from "../../domain/progress/progression";
 import { useT, type UiKey } from "../../i18n";
 import { BackButton, CoinPill, Picture } from "../common";
 import { Coin, IconCheck, IconLock, IconStar, IconUndo } from "../icons";
@@ -20,6 +20,7 @@ const WORLD_ART: Record<WorldId, string[]> = {
   words: ["ryba", "lopata", "koruna"],
   sentences: ["konik", "hora", "voda"],
   stories: ["koruna", "drak", "vila"],
+  bonus: ["hvezda", "koruna", "raketa"],
 };
 
 /** Klikatá cesta: x-pozice uzlů v procentech. */
@@ -59,8 +60,8 @@ export function MapScreen() {
           const unlocked = isWorldUnlocked(profile, method, wi);
           const included = isWorldIncluded(household, wi);
           return (
+            <Fragment key={world.id}>
             <section
-              key={world.id}
               className={`world world-${world.id} ${unlocked && included ? "" : "world-locked"}`}
               aria-label={t(`map.world.${world.id}` as UiKey)}
             >
@@ -139,9 +140,67 @@ export function MapScreen() {
               </div>
               {!unlocked && included && <p className="world-lock-note">{t("map.locked")}</p>}
             </section>
+            {(method.bonusWorlds ?? [])
+              .filter((b) => b.unlockAfter?.[0] === world.id)
+              .map((b) => (
+                <BonusWorld key={b.id} world={b} />
+              ))}
+            </Fragment>
           );
         })}
       </div>
     </main>
+  );
+}
+
+/** Bonusové mise: nepovinné, procvičují méně obvyklá písmena (CH, X, Y, měkčení). */
+function BonusWorld({ world }: { world: WorldConfig }) {
+  const t = useT();
+  const profile = useActive();
+  const method = getMethod(profile.settings.methodId);
+  const rewards = rewardConfigFor(profile.settings);
+  return (
+    <section className="world world-bonus" aria-label={t("map.world.bonus")} data-testid="bonus-world">
+      <header className="world-head">
+        <div className="world-art" aria-hidden>
+          {WORLD_ART.bonus.map((a) => (
+            <Picture key={a} id={a} />
+          ))}
+        </div>
+        <div>
+          <span className="world-num">★</span>
+          <h2>{t("map.world.bonus")}</h2>
+          <p className="world-sub">{t("map.bonusHint")}</p>
+        </div>
+      </header>
+      <div className="bonus-nodes">
+        {world.levels.map((_, n) => {
+          const state = bonusNodeState(profile, method, world, n);
+          const coins = missionCoins({ worldIdx: -1, isBig: false, replay: state === "done", length: profile.settings.missionLength }, rewards);
+          const label = world.nodeLabels?.[n] ?? String(n + 1);
+          return (
+            <div key={n} className="node-wrap static">
+              <button
+                className={`node node-${state} node-bonus`}
+                disabled={state === "locked"}
+                aria-label={`${t("map.world.bonus")} ${label} – ${state === "locked" ? t("map.locked") : state === "done" ? t("map.done") : ""}`}
+                data-testid={`node-bonus-${n}`}
+                onClick={() => {
+                  audio.effect("pop");
+                  navigate(`mission/${world.id}/${n}`);
+                }}
+              >
+                {state === "locked" ? <IconLock /> : <span className="bonus-label">{label}</span>}
+              </button>
+              <span className={`node-coins ${state === "done" ? "replay" : ""}`} aria-hidden>
+                {state === "done" && <IconUndo />}
+                <Coin />
+                {coins}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

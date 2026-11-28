@@ -6,7 +6,7 @@ import { useActiveTime } from "../../app/useActiveTime";
 import { getMethod } from "../../domain/methods";
 import type { WorldId } from "../../domain/methods/types";
 import { addHint, answer, continueAfterReveal, currentTask, isFinished, type MissionRun, startRun } from "../../domain/mission/engine";
-import { createFollowUp, type GenContext, generateCustomMission, generateMission, MISSION_SIZE } from "../../domain/mission/generator";
+import { createFollowUp, type GenContext, generateCustomMission, generateMission, isBigNode, MISSION_SIZE } from "../../domain/mission/generator";
 import type { Task } from "../../domain/mission/types";
 import type { FontChoice } from "../../domain/profile/types";
 import type { MissionOutcome } from "../../domain/progress/progression";
@@ -46,8 +46,8 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
 
   const [run, setRun] = useState<MissionRun>(() => {
     if (worldId === "custom") return startRun(generateCustomMission(ctx, profile.customWords));
-    const world = method.worlds.find((w) => w.id === worldId);
-    const isBig = world ? node === world.levels.length - 1 : false;
+    const world = [...method.worlds, ...(method.bonusWorlds ?? [])].find((w) => w.id === worldId);
+    const isBig = world ? isBigNode(world, node) : false;
     const base = isBig ? MISSION_SIZE.big : MISSION_SIZE.normal;
     const len = profile.settings.missionLength;
     const taskCount = len === "short" ? Math.min(5, base) : len === "long" ? base + 3 : base;
@@ -65,7 +65,7 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
   const [outcome, setOutcome] = useState<MissionOutcome | null>(null);
   const saving = useRef(false);
 
-  const world = method.worlds.find((w) => w.id === worldId) ?? method.worlds[0]!;
+  const world = [...method.worlds, ...(method.bonusWorlds ?? [])].find((w) => w.id === worldId) ?? method.worlds[0]!;
   const separators =
     world.syllableSeparators === "always" || (world.syllableSeparators === "fading" && node < Math.ceil(world.levels.length / 2));
   const task = currentTask(run);
@@ -256,6 +256,8 @@ function solutionFor(task: Task): string | undefined {
       return task.accepted[0]!.join("|");
     case "pet-mistake":
       return task.petCorrect ? "right" : `wrong|${task.text}`;
+    case "word-hunt":
+      return task.targets.join("|");
     default:
       return "answer" in task ? task.answer : undefined;
   }

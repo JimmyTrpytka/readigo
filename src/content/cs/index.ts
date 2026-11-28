@@ -1,3 +1,4 @@
+import { CS_HUNTS } from "./hunts";
 import type { ContentPack } from "../../domain/content/types";
 import { CS_LETTERS } from "./letters";
 import { CS_SENTENCES } from "./sentences";
@@ -33,6 +34,8 @@ export const CS_INSTRUCTIONS: Record<string, string> = {
   "fb.pet_thanks": "Děkuju za pomoc!",
   "fb.pet_right": "Jupí, bylo to dobře!",
   "mission.start": "Jdeme na to!",
+  "instr.word_hunt_topic": "Najdi všechna slova, která sem patří.",
+  "instr.word_hunt_letters": "Najdi všechna slova s tímhle písmenkem.",
   "mission.done": "Mise splněna! Čteš moc šikovně.",
   "trip.instruction": "Přečti lísteček a dej do batohu správné věci.",
   "readaloud.prompt": "Přečti text nahlas mamince, tatínkovi nebo někomu, kdo je s tebou.",
@@ -48,5 +51,6 @@ export const CS_PACK: ContentPack = {
   stories: CS_STORIES,
   chapters: CS_CHAPTERS,
   readAloud: CS_READ_ALOUD,
+  hunts: CS_HUNTS,
   instructions: CS_INSTRUCTIONS,
 };

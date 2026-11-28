@@ -70,6 +70,7 @@ export function createProfile(input: NewProfileInput, householdId: string, now: 
     customWords: [],
     readAloudDone: {},
     onboardingDone: false,
+    progressVersion: 2,
   };
 }
 

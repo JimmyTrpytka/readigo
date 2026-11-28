@@ -12,7 +12,7 @@ import { Shop } from "../ui/screens/Shop";
 import { Welcome } from "../ui/screens/Welcome";
 import { PetSvg } from "../ui/pet/PetSvg";
 import { getMethod } from "../domain/methods";
-import { isNodeUnlocked } from "../domain/progress/progression";
+import { bonusNodeState, bonusWorld, isNodeUnlocked } from "../domain/progress/progression";
 import { useRoute } from "./router";
 import { AppProvider, useApp } from "./store";
 
@@ -67,7 +67,11 @@ function Routes() {
       // přímý odkaz na zamčený uzel → zpět na mapu
       const method = getMethod(active.settings.methodId);
       const wi = method.worlds.findIndex((w) => w.id === a);
-      if (a !== "custom" && (wi < 0 || !isNodeUnlocked(active, method, wi, Number(b ?? 0)))) return <MapScreen />;
+      const bonus = a ? bonusWorld(method, a) : null;
+      const allowed =
+        a === "custom" ||
+        (bonus ? bonusNodeState(active, method, bonus, Number(b ?? 0)) !== "locked" : wi >= 0 && isNodeUnlocked(active, method, wi, Number(b ?? 0)));
+      if (!allowed) return <MapScreen />;
       return <MissionScreen key={`${a}/${b}`} worldId={a ?? "letters"} node={Number(b ?? 0)} />;
     }
     case "shop":

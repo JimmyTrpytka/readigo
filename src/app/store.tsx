@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import type { SkillRecord } from "../domain/adaptive/skills";
 import type { CareAction, PetReaction } from "../domain/pet/care";
 import { applyCare } from "../domain/pet/care";
+import { migrateProgress } from "../domain/progress/progression";
 import { type AdoptError, switchCompanion } from "../domain/pet/collection";
 import { createPet, createProfile, type NewProfileInput } from "../domain/profile/factory";
 import type { Household, PetSpecies, Profile } from "../domain/profile/types";
@@ -59,7 +60,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(async () => {
     const h = await repo.ensureHousehold(Date.now());
-    const ps = await repo.listProfiles();
+    // převod staršího postupu (delší světy) – jen jednou, uloží se
+    const ps = await Promise.all(
+      (await repo.listProfiles()).map(async (p) => {
+        const m = migrateProgress(p);
+        if (m !== p) await repo.saveProfile(m);
+        return m;
+      }),
+    );
     const savedActive = await repo.getMeta<string | null>("activeProfileId");
     const id = ps.some((p) => p.id === savedActive) ? savedActive! : null;
     setHousehold(h);

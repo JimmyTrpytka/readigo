@@ -129,6 +129,8 @@ export const cs = {
   "map.locked": "Zamčeno",
   "map.done": "Splněno",
   "map.fullVersion": "Plná verze",
+  "map.world.bonus": "Bonusové ostrovy",
+  "map.bonusHint": "Méně obvyklá písmenka: CH, X, tvrdé Y a měkčení. Nejsou povinné.",
   "map.custom": "Trénink ze slovníčku",
   "map.continue": "Pokračovat",
 
@@ -142,6 +144,9 @@ export const cs = {
   "buddy.tap.3": "Ty to zvládneš!",
   "buddy.tap.4": "Jsme dobrá parta!",
   "buddy.tapLabel": "Pohladit: {name}",
+  "hunt.find": "Najdi {n} {slov}",
+  "hunt.left": "zbývá {n}",
+  "hunt.allFound": "všechna nalezena!",
   "mission.exitTitle": "Chceš misi ukončit?",
   "mission.exitText": "Nic se neztratí. Misi si můžeš zahrát kdykoli znovu.",
   "mission.exitYes": "Ano, skončit",

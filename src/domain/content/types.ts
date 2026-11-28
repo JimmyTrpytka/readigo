@@ -47,9 +47,12 @@ export interface WordItem {
   custom?: boolean;
 }
 
+export type WordPosition = "start" | "middle" | "end";
+export const WORD_POSITIONS: WordPosition[] = ["start", "middle", "end"];
+
 /** Audio klíč varianty věty pro úlohu s obrázkem. */
-export function sentencePictureKey(sentenceId: string): string {
-  return `sentence.${sentenceId}.pic`;
+export function sentencePictureKey(sentenceId: string, pos: WordPosition): string {
+  return `sentence.${sentenceId}.pic.${pos}`;
 }
 
 export interface SentenceItem {
@@ -66,11 +69,11 @@ export interface SentenceItem {
   /** Obrázek, který větu jednoznačně ilustruje (id z WORD_ART). */
   image: string;
   /**
-   * Varianta věty pro úlohu „přečti větu a vyber obrázek“: slovo z obrázku je
-   * až NA KONCI (např. „Červenou střechu má dům.“), aby dítě muselo dočíst celou
-   * větu a nestačilo mu první slovo. Poslední slovo = slovo obrázku (kontroluje validace).
+   * Varianty věty pro úlohu „přečti větu a vyber obrázek“: slovo z obrázku
+   * (v 1. pádě) je na začátku, uprostřed nebo na konci. Hra je střídá, aby dítě
+   * muselo číst celou větu (kontroluje validace).
    */
-  pictureText?: string;
+  pictureVariants?: Partial<Record<WordPosition, string>>;
   /** Obrázky, které k větě NEPATŘÍ (rozlišovače). */
   distractorImages: string[];
   /** Index slova, které se vynechá při doplňování, a nabídka. */
@@ -140,6 +143,22 @@ export interface ReadAloudText {
   sentences: string[];
 }
 
+/** Sada pro úlohu „Najdi všechna slova“ (téma nebo písmeno). */
+export interface HuntSet {
+  id: string;
+  kind: "topic" | "grapheme";
+  /** Co dítě hledá – zobrazí se nahoře (Fotbal, CH…). */
+  label: string;
+  /** Obrázek tématu (id z WORD_ART nebo ITEM_ART). */
+  icon?: string;
+  /** U písmen: hledané písmeno/skupiny, oddělené „|“ (např. „di|ti|ni“). */
+  grapheme?: string;
+  level: Level;
+  targets: string[];
+  /** U písmen: slova bez hledaného písmena. U témat se berou z ostatních témat. */
+  others?: string[];
+}
+
 export interface ContentPack {
   id: string;
   lang: TeachingLang;
@@ -150,6 +169,7 @@ export interface ContentPack {
   stories: StoryItem[];
   chapters: StoryChapter[];
   readAloud: ReadAloudText[];
+  hunts: HuntSet[];
   /** Spoken instructions keyed by audio key, in the teaching language. */
   instructions: Record<string, string>;
 }

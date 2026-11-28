@@ -112,6 +112,8 @@ export interface Profile {
   customWords: WordItem[];
   readAloudDone: Record<string, number>;
   onboardingDone: boolean;
+  /** Verze uložení postupu (2 = delší světy). Chybí u starších profilů. */
+  progressVersion?: number;
 }
 
 export interface MissionLog {

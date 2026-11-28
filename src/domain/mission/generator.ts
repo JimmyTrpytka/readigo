@@ -1,6 +1,7 @@
 import { type Schedulable, scheduleItems } from "../adaptive/scheduler";
 import type { SkillRecord } from "../adaptive/skills";
 import type {
+  HuntSet,
   ContentPack,
   Level,
   LetterItem,
@@ -10,7 +11,7 @@ import type {
   Topic,
   WordItem,
 } from "../content/types";
-import { sentencePictureKey } from "../content/types";
+import { sentencePictureKey, WORD_POSITIONS, type WordPosition } from "../content/types";
 import { getLanguage } from "../language";
 import type { ReadingMethod, TextCase, WorldConfig, WorldId } from "../methods/types";
 import { type Rng, pick, shuffle, uniq, weightedSample } from "../util/random";
@@ -38,7 +39,7 @@ export interface MissionRequest {
   levelShift?: number;
 }
 
-type ItemCategory = "word" | "letter" | "sentence" | "story";
+type ItemCategory = "word" | "letter" | "sentence" | "story" | "hunt";
 
 const CATEGORY: Record<TaskType, ItemCategory> = {
   "syllable-build": "word",
@@ -53,6 +54,7 @@ const CATEGORY: Record<TaskType, ItemCategory> = {
   "sentence-gap": "sentence",
   "sentence-order": "sentence",
   "story-question": "story",
+  "word-hunt": "hunt",
 };
 
 const INSTRUCTION: Record<TaskType, string> = {
@@ -68,9 +70,23 @@ const INSTRUCTION: Record<TaskType, string> = {
   "sentence-gap": "instr.sentence_gap",
   "sentence-order": "instr.sentence_order",
   "story-question": "instr.story_question",
+  "word-hunt": "instr.word_hunt_topic",
 };
 
+/** Střídání pozice slova v rámci jedné mise (kontext = jedna mise). */
+const pictureTurn = new WeakMap<GenContext, number>();
+function nextPicturePosition(ctx: GenContext, s: SentenceItem): WordPosition | null {
+  const available = WORD_POSITIONS.filter((p) => s.pictureVariants?.[p]);
+  if (!available.length) return null;
+  const turn = pictureTurn.get(ctx) ?? Math.floor(ctx.rng() * 3);
+  pictureTurn.set(ctx, turn + 1);
+  // požadovaná pozice podle pořadí; když ji věta nemá, vezmi jinou
+  const wanted = WORD_POSITIONS[turn % 3]!;
+  return available.includes(wanted) ? wanted : available[turn % available.length]!;
+}
+
 export function isBigNode(world: WorldConfig, nodeIndex: number): boolean {
+  if (world.noBig) return false;
   return nodeIndex === world.levels.length - 1;
 }
 
@@ -362,9 +378,13 @@ function buildSentenceTask(type: TaskType, s: SentenceItem, ctx: GenContext, wor
         id: tid(type),
         type,
         sentenceId: s.id,
-        // slovo z obrázku až na konci → dítě musí dočíst celou větu
-        text: cased(s.pictureText ?? s.text),
-        audioKey: s.pictureText ? sentencePictureKey(s.id) : s.audioKey,
+        // rozhodující slovo jednou na začátku, jindy uprostřed nebo na konci
+        ...(() => {
+          const pos = nextPicturePosition(ctx, s);
+          return pos
+            ? { text: cased(s.pictureVariants![pos]!), audioKey: sentencePictureKey(s.id, pos) }
+            : { text: cased(s.text), audioKey: s.audioKey };
+        })(),
         options: shuffle([s.image, ...s.distractorImages.slice(0, 2)], ctx.rng),
         answer: s.image,
       };
@@ -413,6 +433,45 @@ function buildStoryTask(entry: QuestionEntry, ctx: GenContext, world: WorldConfi
   };
 }
 
+// ---------- najdi všechna slova ----------
+
+/** Sady pro úlohy „najdi všechna slova“: v bonusovém uzlu jedna sada, jinde témata do úrovně. */
+function huntQueue(ctx: GenContext, world: WorldConfig, nodeIndex: number, level: Level, n: number): HuntSet[] {
+  const focus = world.huntFocus?.[nodeIndex];
+  let sets = focus
+    ? ctx.pack.hunts.filter((h) => h.id === focus)
+    : ctx.pack.hunts.filter((h) => h.kind === "topic" && h.level <= Math.max(level, 2));
+  if (!sets.length) sets = ctx.pack.hunts.filter((h) => h.kind === "topic");
+  const order = shuffle(sets, ctx.rng);
+  return Array.from({ length: n }, (_, i) => order[i % order.length]!);
+}
+
+function buildHuntTask(set: HuntSet, ctx: GenContext, world: WorldConfig, level: Level): Task {
+  const lang = getLanguage(ctx.pack.lang);
+  const cased = (t: string) => applyCase(t, world.textCase, lang);
+  // menší děti: 8 slov, najít 3; větší: 10 slov, najít 4–5
+  const total = level <= 2 ? 8 : 10;
+  const find = level <= 2 ? 3 : level === 3 ? 4 : 5;
+  const othersPool =
+    set.kind === "grapheme"
+      ? (set.others ?? [])
+      : ctx.pack.hunts.filter((h) => h.kind === "topic" && h.id !== set.id).flatMap((h) => h.targets);
+  const targets = shuffle(set.targets, ctx.rng).slice(0, find);
+  const others = shuffle(uniq(othersPool.filter((w) => !set.targets.includes(w))), ctx.rng).slice(0, total - targets.length);
+  return {
+    id: tid("hunt"),
+    type: "word-hunt",
+    itemKey: `hunt:${set.id}`,
+    instructionKey: set.kind === "grapheme" ? "instr.word_hunt_letters" : "instr.word_hunt_topic",
+    huntId: set.id,
+    kind: set.kind,
+    label: set.label,
+    icon: set.icon,
+    words: shuffle([...targets, ...others], ctx.rng).map(cased),
+    targets: targets.map(cased),
+  };
+}
+
 // ---------- plan ----------
 
 /** Vybere typy úloh pro sloty – vážený výběr bez tří stejných za sebou. */
@@ -439,12 +498,12 @@ function planTypes(world: WorldConfig, count: number, rng: Rng): TaskType[] {
 }
 
 export function generateMission(req: MissionRequest, ctx: GenContext): MissionPlan {
-  const world = ctx.method.worlds.find((w) => w.id === req.worldId);
+  const world = [...ctx.method.worlds, ...(ctx.method.bonusWorlds ?? [])].find((w) => w.id === req.worldId);
   if (!world) throw new Error(`Unknown world ${req.worldId} for method ${ctx.method.id}`);
   const nodeIndex = Math.max(0, Math.min(req.nodeIndex, world.levels.length - 1));
   const isBig = isBigNode(world, nodeIndex);
   const level = clampLevel((world.levels[nodeIndex] ?? 1) + (req.levelShift ?? 0));
-  const count = req.taskCount ?? (isBig ? MISSION_SIZE.big : MISSION_SIZE.normal);
+  const count = world.taskCount ?? req.taskCount ?? (isBig ? MISSION_SIZE.big : MISSION_SIZE.normal);
 
   const types = planTypes(world, count, ctx.rng);
   // Mazlíček, který dělá chyby: jedna úloha v běžné misi slovního světa, dvě ve velké.
@@ -473,6 +532,7 @@ export function generateMission(req: MissionRequest, ctx: GenContext): MissionPl
     letter: sched(letterPool(ctx, nodeIndex), byCategory.get("letter") ?? 0),
     sentence: sched(sentencePool(ctx), byCategory.get("sentence") ?? 0),
     story: sched(questionPool(ctx), byCategory.get("story") ?? 0),
+    hunt: huntQueue(ctx, world, nodeIndex, level, byCategory.get("hunt") ?? 0),
   };
   const lettersAvailable = letterPool(ctx, nodeIndex).map((e) => e.letter);
 
@@ -489,6 +549,9 @@ export function generateMission(req: MissionRequest, ctx: GenContext): MissionPl
     } else if (cat === "sentence") {
       const e = queues.sentence.shift();
       if (e) task = buildSentenceTask(type, e.sentence, ctx, world);
+    } else if (cat === "hunt") {
+      const h = queues.hunt.shift();
+      if (h) task = buildHuntTask(h, ctx, world, level);
     } else {
       const e = queues.story.shift();
       if (e) task = buildStoryTask(e, ctx, world);

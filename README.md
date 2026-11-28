@@ -30,7 +30,8 @@ npm run audio:missing     # seznam chybějících nahrávek (--csv = podklad pro
 
 - **Profily:** více profilů v jednom zařízení. Každý má vlastní postup, inventář, mazlíčka a dovednosti. Ukládá se jen přezdívka a volitelná věková skupina, žádné datum narození.
 - **Metody výuky** (`src/domain/methods`): analyticko-syntetická (slabiková, výchozí) a genetická (velká tiskací písmena, skládání slov z hlásek, malá písmena až v Údolí vět). Metoda určuje pořadí světů, typy úloh, velikost písmen a dělení na slabiky. Při změně metody zůstane zachovaný pokrok v dovednostech.
-- **6 světů:** Písmenková louka, Les slabik, Kamínková cesta (první slova), Ostrov slov, Údolí vět, Království příběhů. Každý svět má 4–5 uzlů a na konci velkou misi. Rodič může zvládnuté světy odemknout ručně.
+- **6 světů:** Písmenková louka, Les slabik, Kamínková cesta (první slova), Ostrov slov, Údolí vět, Království příběhů. Každý svět má 6–8 misí a na konci velkou misi (celkem 44). Rodič může zvládnuté světy odemknout ručně. Postup ze starší verze s kratšími světy se při načtení převede (`migrateProgress`): splněná tehdejší velká mise znamená hotový svět.
+- **Bonusové ostrovy** (nepovinné, neblokují postup): CH a X po Kamínkové cestě, tvrdé Y a DĚ/TĚ/NĚ po Ostrově slov, DI/TI/NI po Údolí vět. Každá bonusová mise má 5 úloh „najdi všechna slova s písmenkem“.
 - **12 typů úloh:**
   - skládání ze slabik (KO–LO) a z písmen; přetažením, klepnutím i klávesnicí
   - slovo → obrázek, obrázek → slovo (podobná slova jako rozlišovače), chybějící slabika
@@ -48,7 +49,8 @@ npm run audio:missing     # seznam chybějících nahrávek (--csv = podklad pro
 - **Parťák v misi** (`src/ui/pet/Buddy.tsx`): mazlíček ve svém oblečení sedí v rohu, mluví v bublině, při správné odpovědi se směje a vyletí z něj srdíčka, po 3 správných za sebou tancuje, při chybě povzbudí (nikdy nesmutní), po ťuknutí se zasměje.
 - **Ukončení mise:** potvrzovací okno s tlačítky „Hrát dál“ a „Ano, skončit“.
 - **Postup ve větách a příbězích jako ve slabikáři:** úroveň 1 = tři slova bez diakritiky („To je pes.“, „Tady je kolo.“), úroveň 2 = krátké věty s „má/vidí/nese“ a prvními čárkami a háčky („Máma má kolo.“), úroveň 3–4 = delší věty s diakritikou. Svět vět má úrovně misí 1, 1, 2, 3, 4, svět příběhů 1, 2, 3, 4, 4. Nejlehčí příběhy mají dvě krátké věty.
-- **Věta k obrázku:** v úloze „přečti větu a vyber obrázek“ je rozhodující slovo až na konci věty (`pictureText`, např. „Červenou střechu má dům.“) a rozlišovací obrázky se do věty hodí taky, takže dítě musí dočíst celou větu. Hlídá to validace obsahu i test.
+- **Věta k obrázku:** každá věta má varianty s rozhodujícím slovem na začátku, uprostřed a na konci (`pictureVariants`, např. „Sova sedí na stromě.“ / „Malá sova sedí na stromě.“ / „Na stromě sedí sova.“). Hra je v misi střídá a rozlišovací obrázky se do věty hodí taky, takže dítě nemůže číst jen první nebo poslední slovo. Hlídá to validace obsahu i test.
+- **Najdi všechna slova** (`word-hunt`, obsah `src/content/cs/hunts.ts`): mřížka 8–10 slov, dítě najde 3–5 slov k tématu (fotbal, zvířata, jídlo, oblečení, doprava, tělo, les, doma, vesmír) nebo s písmenkem. Nahoře je vidět, kolik slov má najít a kolik zbývá. Nalezené slovo se přečte nahlas. Úloha je v Ostrově slov, v Údolí vět a v bonusových misích.
 - **Pochvaly se neusekávají:** další úloha začne až po dohrání pochvaly (nejdéle 3 s navíc).
 - **Chyby bez trestu:** první chyba vede k laskavé výzvě, druhá k ukázání řešení. Mince se nikdy neberou.
 - **Ekonomika:**
