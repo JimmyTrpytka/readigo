@@ -4,6 +4,10 @@ Cíl: nahradit strojový hlas zařízení přirozeným českým hlasem, který d
 
 Kompletní seznam nahrávek je v souboru [`seznam-nahravek.csv`](seznam-nahravek.csv): 265 řádků, otevře se v Excelu i Google Tabulkách. Seznam se dá kdykoli vytvořit znovu příkazem `npm run audio:missing -- --brief`.
 
+## 0. První vlna: jen pokyny k úlohám
+
+Pro začátek stačí 13 pokynů, které dítěti říkají, co má v úloze udělat ([`prvni-vlna-pokyny.csv`](prvni-vlna-pokyny.csv), asi 2 kredity). Zní u každé úlohy, takže je dítě slyší nejčastěji. Všechno ostatní zatím čte hlas zařízení a půjde doplnit kdykoli později.
+
 ## 1. Jaký hlas hledáme
 
 - **Jeden hlas pro celou hru.** Dítě si na něj zvykne jako na průvodce.
