@@ -8,8 +8,8 @@ describe("seed content (cs)", () => {
   });
   it("has the planned amounts", () => {
     expect(CS_PACK.words).toHaveLength(40);
-    expect(CS_PACK.sentences).toHaveLength(30);
-    expect(CS_PACK.stories).toHaveLength(6);
+    expect(CS_PACK.sentences).toHaveLength(50);
+    expect(CS_PACK.stories).toHaveLength(10);
   });
   it("syllables always join back to the word", () => {
     for (const w of CS_PACK.words) expect(w.syllables.join("")).toBe(w.text);

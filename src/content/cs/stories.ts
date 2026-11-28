@@ -18,13 +18,75 @@ const q = (
 
 /** Krátké příběhy (2–5 vět) s otázkami na porozumění. */
 export const CS_STORIES: StoryItem[] = [
+  // ---- úroveň 1–2: dvě až tři krátké věty jako ve slabikáři ----
+  {
+    id: "sx1",
+    kind: "story",
+    lang: "cs",
+    title: "Pes",
+    sentences: ["To je pes.", "Pes je v lese."],
+    level: 1,
+    topics: ["animals", "nature"],
+    image: "pes",
+    questions: [
+      q("sx1", 1, "Kde je pes?", "v lese", ["u vody", "na kopci"]),
+      q("sx1", 2, "Kdo je v lese?", "pes", ["kos", "lev"]),
+    ],
+    audioKey: "story.sx1",
+  },
+  {
+    id: "sx2",
+    kind: "story",
+    lang: "cs",
+    title: "Kolo",
+    sentences: ["Tady je kolo.", "Ema jede na kole."],
+    level: 1,
+    topics: ["cars"],
+    image: "kolo",
+    questions: [
+      q("sx2", 1, "Kdo jede na kole?", "Ema", ["Ota", "Tom"]),
+      q("sx2", 2, "Na čem jede Ema?", "na kole", ["v autě", "na koni"]),
+    ],
+    audioKey: "story.sx2",
+  },
+  {
+    id: "sx3",
+    kind: "story",
+    lang: "cs",
+    title: "Vlak",
+    sentences: ["Táta má vlak.", "Vlak jede.", "Ema se směje."],
+    level: 2,
+    topics: ["cars", "home"],
+    image: "vlak",
+    questions: [
+      q("sx3", 1, "Kdo má vlak?", "táta", ["máma", "Ema"]),
+      q("sx3", 2, "Co dělá Ema?", "směje se", ["pláče", "spí"]),
+    ],
+    audioKey: "story.sx3",
+  },
+  {
+    id: "sx4",
+    kind: "story",
+    lang: "cs",
+    title: "Koza",
+    sentences: ["Koza je na louce.", "Koza má hlad.", "Jí trávu."],
+    level: 2,
+    topics: ["animals", "nature"],
+    image: "koza",
+    questions: [
+      q("sx4", 1, "Kde je koza?", "na louce", ["v lese", "doma"]),
+      q("sx4", 2, "Co jí koza?", "trávu", ["banán", "míč"]),
+    ],
+    audioKey: "story.sx4",
+  },
+  // ---- úroveň 3–4: delší příběhy ----
   {
     id: "st1",
     kind: "story",
     lang: "cs",
     title: "Max a míč",
     sentences: ["Max má míč.", "Jde do parku.", "Tam si hraje."],
-    level: 2,
+    level: 3,
     topics: ["football", "toys"],
     image: "mic",
     questions: [
@@ -54,7 +116,7 @@ export const CS_STORIES: StoryItem[] = [
     lang: "cs",
     title: "Modrá raketa",
     sentences: ["Lea staví raketu.", "Raketa je modrá.", "Lea letí k Měsíci.", "Na Měsíci je ticho."],
-    level: 3,
+    level: 4,
     topics: ["space"],
     image: "raketa",
     questions: [
@@ -69,7 +131,7 @@ export const CS_STORIES: StoryItem[] = [
     lang: "cs",
     title: "Koník Bobík",
     sentences: ["Koník Bobík má hlad.", "Na louce roste tráva.", "Bobík jde na louku.", "Teď už hlad nemá."],
-    level: 3,
+    level: 4,
     topics: ["horses", "animals"],
     image: "konik",
     questions: [
