@@ -1,4 +1,7 @@
 [
+  "fb.pet_right",
+  "fb.pet_thanks",
+  "fb.retry",
   "instr.build_letters",
   "instr.build_syllables",
   "instr.letter_by_sound",
@@ -12,5 +15,7 @@
   "instr.sentence_picture",
   "instr.story_question",
   "instr.word_to_picture",
+  "mission.done",
+  "readaloud.prompt",
   "trip.instruction"
 ]
