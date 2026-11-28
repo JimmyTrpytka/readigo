@@ -1,5 +1,5 @@
 import { consume } from "../economy/rewards";
-import type { ShopItem } from "../economy/types";
+import type { ShopItem, WearSlot } from "../economy/types";
 import type { Pet, Profile } from "../profile/types";
 
 /** Mazlíček nikdy netrpí: radost má spodní hranici a nečinnost ji nesnižuje pod ni. */
@@ -11,7 +11,7 @@ export type CareAction =
   | { kind: "feed"; itemId: string }
   | { kind: "play"; itemId: string }
   | { kind: "pet" }
-  | { kind: "wear"; itemId: string | null; slot: "head" | "neck" | "face" };
+  | { kind: "wear"; itemId: string | null; slot: WearSlot };
 
 const bump = (pet: Pet, amount: number, now: number): Pet => ({
   ...pet,

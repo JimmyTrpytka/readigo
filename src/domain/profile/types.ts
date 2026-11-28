@@ -1,6 +1,6 @@
 import type { Level, TeachingLang, Topic, WordItem } from "../content/types";
 import type { Inventory } from "../economy/rewards";
-import type { Wallet } from "../economy/types";
+import type { Wallet, WearSlot } from "../economy/types";
 import type { MethodId, WorldId } from "../methods/types";
 
 export const SCHEMA_VERSION = 1;
@@ -37,7 +37,7 @@ export interface Pet {
   /** Kosmetické schopnosti odemčené velkými misemi. */
   abilities: string[];
   /** Oblečené předměty podle slotu. */
-  wearing: Partial<Record<"head" | "neck" | "face", string>>;
+  wearing: Partial<Record<WearSlot, string>>;
   /** Spokojenost 40–100. Nikdy neklesne pod 40, mazlíček netrpí ani neumírá. */
   joy: number;
   lastCareAt: number;

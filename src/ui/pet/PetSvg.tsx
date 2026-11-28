@@ -1,5 +1,6 @@
 import type { JSX } from "react";
 import type { Pet, PetSpecies } from "../../domain/profile/types";
+import { BodyClip, wearableLayer } from "../../art/wearables";
 import "./pet.css";
 
 export type PetPose = "idle" | "eat" | "play" | "giggle" | "wear" | "cheer" | "think" | "oops";
@@ -315,6 +316,7 @@ export function PetSvg({ species, color, stage = 0, pose = "idle", wearing = {},
   return (
     <svg viewBox="0 0 200 200" className={`pet ${className ?? ""}`} role="img" aria-label={title}>
       <defs>
+        <BodyClip />
         <radialGradient id="pet-glow">
           <stop offset="0%" stopColor="#FFF3B0" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#FFF3B0" stopOpacity="0" />
@@ -327,6 +329,7 @@ export function PetSvg({ species, color, stage = 0, pose = "idle", wearing = {},
         className={`pet-body pose-${pose} ${dance ? "pet-dance" : ""}`}
         style={{ transform: `scale(${scale})`, transformOrigin: "100px 192px" }}
       >
+        {wearableLayer(Object.values(wearing), "back")}
         <Tail species={species} color={color} />
         <Wings species={species} color={color} />
         <ellipse cx="78" cy="184" rx="15" ry="9" fill={darker(color, 0.12)} stroke={INK} strokeWidth={SW} />
@@ -336,6 +339,7 @@ export function PetSvg({ species, color, stage = 0, pose = "idle", wearing = {},
         {species === "dragon" && (
           <path d="M84 140h32M86 152h28M90 164h20" stroke={darker(color, 0.2)} strokeWidth={3} strokeLinecap="round" />
         )}
+        {wearableLayer(Object.values(wearing), "body")}
         <g className="pet-head">
           <Ears species={species} color={color} />
           <circle cx="100" cy="84" r="52" fill={color} stroke={INK} strokeWidth={SW} />
@@ -344,6 +348,7 @@ export function PetSvg({ species, color, stage = 0, pose = "idle", wearing = {},
           <Face species={species} pose={pose} color={color} />
         </g>
         <Wear wearing={wearing} />
+        {wearableLayer(Object.values(wearing), "front")}
       </g>
       {abilities.includes("sparkle") && <Sparkles />}
     </svg>

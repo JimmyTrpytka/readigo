@@ -42,6 +42,10 @@ test("chyba vede k laskavé nápovědě, opakovaná chyba ukáže řešení, bez
     await page.waitForTimeout(1500);
   }
   await expect(page.getByText("Skoro! Zkus to znovu.")).toBeVisible();
+  // parťák povzbuzuje v bublině a dá se pohladit
+  await expect(page.getByTestId("buddy-bubble")).toContainText("Skoro");
+  await page.getByTestId("buddy").click();
+  await expect(page.getByTestId("buddy-bubble")).toBeVisible();
   await page.getByTestId("hint").click();
   await answerWrong(page);
   await expect(page.getByTestId("continue")).toBeVisible();

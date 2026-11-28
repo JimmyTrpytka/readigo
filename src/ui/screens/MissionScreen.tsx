@@ -12,9 +12,9 @@ import type { FontChoice } from "../../domain/profile/types";
 import type { MissionOutcome } from "../../domain/progress/progression";
 import { createRng } from "../../domain/util/random";
 import { useT, type UiKey } from "../../i18n";
-import { ConfirmDialog, Feedback, fontClass } from "../common";
+import { ConfirmDialog, fontClass } from "../common";
 import { IconClose, IconSpeaker } from "../icons";
-import { PetSvg } from "../pet/PetSvg";
+import { Buddy, type BuddyEvent } from "../pet/Buddy";
 import { TaskView } from "../tasks/TaskViews";
 import { MissionResult } from "./MissionResult";
 
@@ -57,9 +57,10 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
   });
   const [startedAt] = useState(() => Date.now());
   const [locked, setLocked] = useState(false);
-  const [feedback, setFeedback] = useState<{ kind: "ok" | "retry" | "info"; text: string } | null>(null);
-  const [petPose, setPetPose] = useState<"idle" | "cheer" | "think">("idle");
-  const [poseKey, setPoseKey] = useState(0);
+  // parťák: poslední událost + pořadové číslo (spouští novou reakci), série správných odpovědí
+  const [buddy, setBuddy] = useState<{ event: BuddyEvent; id: number }>({ event: { kind: "start" }, id: 1 });
+  const streak = useRef(0);
+  const cheer = useCallback((event: BuddyEvent) => setBuddy((b) => ({ event, id: b.id + 1 })), []);
   const [outcome, setOutcome] = useState<MissionOutcome | null>(null);
   const saving = useRef(false);
 
@@ -92,12 +93,6 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
     });
   }, [finished, run, startedAt, finishMission, activeTime]);
 
-  const flashPet = (p: "cheer" | "think") => {
-    setPetPose(p);
-    setPoseKey((k) => k + 1);
-    window.setTimeout(() => setPetPose("idle"), 1200);
-  };
-
   const onAnswer = useCallback(
     (correct: boolean, subItems?: string[]) => {
       if (locked) return;
@@ -107,27 +102,26 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
         audio.effect("correct");
         const key = PRAISE[run.results.length % PRAISE.length]!;
         void audio.say(key);
-        setFeedback({ kind: "ok", text: t("mission.correct") });
-        flashPet("cheer");
+        streak.current += 1;
+        cheer({ kind: "correct", streak: streak.current });
         window.setTimeout(() => {
           setRun(res.run);
-          setFeedback(null);
           setLocked(false);
         }, 1300);
       } else if (res.outcome === "retry") {
         audio.effect("retry");
         void audio.say("fb.retry");
-        setFeedback({ kind: "retry", text: t("mission.retry") });
-        flashPet("think");
+        streak.current = 0;
+        cheer({ kind: "retry" });
         setRun(res.run);
-        window.setTimeout(() => setFeedback(null), 2200);
       } else {
         audio.effect("retry");
-        setFeedback({ kind: "info", text: t("mission.reveal") });
+        streak.current = 0;
+        cheer({ kind: "reveal" });
         setRun(res.run);
       }
     },
-    [locked, run, ctx, t],
+    [locked, run, ctx, cheer],
   );
 
   if (outcome || finished) {
@@ -152,9 +146,6 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
             font={profile.settings.font}
             onChange={(font) => void updateActive((p) => ({ ...p, settings: { ...p.settings, font }, updatedAt: Date.now() }))}
           />
-          <div className="mini-pet" aria-hidden>
-            <PetSvg species={pet.species} color={pet.color} stage={pet.stage} wearing={pet.wearing} pose={petPose} poseKey={poseKey} />
-          </div>
         </div>
 
         <section className="task-card card" key={task.id} data-testid="task" data-solution={solutionFor(task)}>
@@ -188,17 +179,22 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
             <button
               className="btn btn-primary btn-big btn-block"
               data-testid="continue"
-              onClick={() => {
-                setFeedback(null);
-                setRun((r) => continueAfterReveal(r));
-              }}
+              onClick={() => setRun((r) => continueAfterReveal(r))}
             >
               {t("common.continue")}
             </button>
           )}
         </section>
       </div>
-      {feedback && <Feedback kind={feedback.kind}>{feedback.text}</Feedback>}
+      <Buddy
+        pet={pet}
+        event={buddy.event}
+        eventId={buddy.id}
+        onTap={() => {
+          audio.effect("pop");
+          cheer({ kind: "tap" });
+        }}
+      />
       {askExit && (
         <ConfirmDialog
           title={t("mission.exitTitle")}

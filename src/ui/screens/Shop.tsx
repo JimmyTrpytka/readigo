@@ -3,7 +3,7 @@ import { audio } from "../../app/services";
 import { useActive, useApp } from "../../app/store";
 import { useActiveTime } from "../../app/useActiveTime";
 import { SHOP_ITEMS } from "../../content/shop-items";
-import type { ShopCategory } from "../../domain/economy/types";
+import { type ShopCategory, type ShopItem, WEAR_SLOTS } from "../../domain/economy/types";
 import { useT, type UiKey } from "../../i18n";
 import { MAX_PETS, ownedSpecies, PET_PRICES } from "../../domain/pet/collection";
 import { PET_COLORS, PET_SPECIES } from "../../domain/profile/factory";
@@ -28,6 +28,48 @@ export function Shop() {
   const flash = (m: { kind: "ok" | "info"; text: string }) => {
     setMsg(m);
     window.setTimeout(() => setMsg(null), 2000);
+  };
+
+  const renderItem = (item: ShopItem) => {
+    const owned = item.category !== "food" && profile.inventory.owned.includes(item.id);
+    const count = profile.inventory.consumables[item.id] ?? 0;
+    const short = item.price - profile.wallet.coins;
+    return (
+      <div key={item.id} className={`shop-item card ${owned ? "owned" : ""}`} data-testid={`item-${item.id}`}>
+        <ItemPicture id={item.id} className="shop-pic" />
+        <h3>{t(item.nameKey as UiKey)}</h3>
+        {item.category === "food" && count > 0 && <span className="badge">{t("shop.count", { n: count })}</span>}
+        {owned ? (
+          <span className="owned-tag">
+            <IconCheck /> {t("shop.owned")}
+          </span>
+        ) : (
+          <button
+            className={`btn ${short > 0 ? "btn-quiet" : "btn-sun"} price-btn`}
+            disabled={busy}
+            aria-label={`${t("shop.buy")}: ${t(item.nameKey as UiKey)}, ${t("common.coins", { n: item.price })}`}
+            onClick={async () => {
+              if (short > 0) {
+                audio.effect("retry");
+                flash({ kind: "info", text: t("shop.notEnough", { n: short }) });
+                return;
+              }
+              setBusy(true);
+              const err = await buy(item.id);
+              setBusy(false);
+              if (!err) {
+                audio.effect("coin");
+                flash({ kind: "ok", text: t("shop.bought") });
+              } else if (err === "insufficient_funds") flash({ kind: "info", text: t("shop.notEnough", { n: short }) });
+              else if (err === "locked") flash({ kind: "info", text: t("shop.locked") });
+            }}
+          >
+            {short > 0 && <IconLock />}
+            <Coin /> {item.price}
+          </button>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -58,49 +100,16 @@ export function Shop() {
             }}
           />
         )}
-        <div className="shop-grid">
-          {SHOP_ITEMS.filter((i) => i.category === cat).map((item) => {
-            const owned = item.category !== "food" && profile.inventory.owned.includes(item.id);
-            const count = profile.inventory.consumables[item.id] ?? 0;
-            const short = item.price - profile.wallet.coins;
-            return (
-              <div key={item.id} className={`shop-item card ${owned ? "owned" : ""}`} data-testid={`item-${item.id}`}>
-                <ItemPicture id={item.id} className="shop-pic" />
-                <h3>{t(item.nameKey as UiKey)}</h3>
-                {item.category === "food" && count > 0 && <span className="badge">{t("shop.count", { n: count })}</span>}
-                {owned ? (
-                  <span className="owned-tag">
-                    <IconCheck /> {t("shop.owned")}
-                  </span>
-                ) : (
-                  <button
-                    className={`btn ${short > 0 ? "btn-quiet" : "btn-sun"} price-btn`}
-                    disabled={busy}
-                    aria-label={`${t("shop.buy")}: ${t(item.nameKey as UiKey)}, ${t("common.coins", { n: item.price })}`}
-                    onClick={async () => {
-                      if (short > 0) {
-                        audio.effect("retry");
-                        flash({ kind: "info", text: t("shop.notEnough", { n: short }) });
-                        return;
-                      }
-                      setBusy(true);
-                      const err = await buy(item.id);
-                      setBusy(false);
-                      if (!err) {
-                        audio.effect("coin");
-                        flash({ kind: "ok", text: t("shop.bought") });
-                      } else if (err === "insufficient_funds") flash({ kind: "info", text: t("shop.notEnough", { n: short }) });
-                      else if (err === "locked") flash({ kind: "info", text: t("shop.locked") });
-                    }}
-                  >
-                    {short > 0 && <IconLock />}
-                    <Coin /> {item.price}
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
+        {cat === "clothes" ? (
+          WEAR_SLOTS.map((slot) => (
+            <section key={slot} className="shop-group">
+              <h2 className="shop-group-title">{t(`wear.${slot}` as UiKey)}</h2>
+              <div className="shop-grid">{SHOP_ITEMS.filter((i) => i.category === "clothes" && i.wear === slot).map(renderItem)}</div>
+            </section>
+          ))
+        ) : (
+          <div className="shop-grid">{SHOP_ITEMS.filter((i) => i.category === cat).map(renderItem)}</div>
+        )}
       </div>
       {msg && <Feedback kind={msg.kind}>{msg.text}</Feedback>}
       {adopt && (

@@ -1,4 +1,5 @@
 import { ART, type ArtComponent } from "./types";
+import { WEARABLE_ART } from "./wearables";
 import { Cheek, Eye, L, O, Shadow, Shine, Tube, art } from "./kit";
 
 /* ---------- helpers ---------- */
@@ -675,6 +676,7 @@ const crown = art(
 );
 
 export const ITEM_ART: Record<string, ArtComponent> = {
+  ...WEARABLE_ART,
   carrot,
   cookie,
   milk,

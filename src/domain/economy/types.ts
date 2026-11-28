@@ -1,7 +1,9 @@
 export type ShopCategory = "food" | "toys" | "decor" | "furniture" | "garden" | "clothes";
 
 export type HouseSlot = "wall" | "floor" | "rug" | "garden";
-export type WearSlot = "head" | "neck" | "face";
+/** Kam si mazlíček kousek obléká: hlava, obličej, krk, tělo, záda. */
+export type WearSlot = "head" | "face" | "neck" | "body" | "back";
+export const WEAR_SLOTS: WearSlot[] = ["head", "face", "neck", "body", "back"];
 
 export interface ShopItem {
   id: string;

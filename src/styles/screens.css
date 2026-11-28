@@ -631,7 +631,15 @@
 
 /* ---------- mission ---------- */
 .mission {
-  padding-bottom: calc(96px + var(--safe-bottom));
+  /* místo pro parťáka v rohu */
+  --buddy: clamp(96px, 16vw, 200px);
+  padding-bottom: calc(var(--buddy) + 24px + var(--safe-bottom));
+}
+/* na širokém displeji (iPad na šířku) sedí parťák vedle karty, ne pod ní */
+@media (min-width: 1100px) {
+  .mission {
+    padding-bottom: calc(24px + var(--safe-bottom));
+  }
 }
 .mission-wrap {
   max-width: 900px;
@@ -1454,4 +1462,117 @@
 .adopt-pet .pet {
   width: 100%;
   height: 100%;
+}
+
+/* ---------- parťák během mise ---------- */
+.buddy {
+  position: fixed;
+  left: calc(12px + var(--safe-left));
+  bottom: calc(10px + var(--safe-bottom));
+  width: var(--buddy, 140px);
+  z-index: 30;
+  pointer-events: none;
+}
+.buddy-pet {
+  pointer-events: auto;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.buddy-pet .pet {
+  width: 100%;
+  height: 100%;
+}
+.buddy-dance .buddy-pet .pet {
+  animation: dance 0.9s ease-in-out 2;
+}
+.buddy-bubble {
+  position: absolute;
+  left: 62%;
+  bottom: 88%;
+  width: max-content;
+  max-width: min(260px, 62vw);
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  padding: 8px 14px;
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 700;
+  line-height: 1.25;
+  box-shadow: var(--shadow);
+  animation: bubble-in 0.25s ease-out;
+}
+.buddy-bubble::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  bottom: -12px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-right: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  transform: rotate(45deg);
+  border-bottom-right-radius: 4px;
+}
+.buddy-hearts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.buddy-hearts i {
+  position: absolute;
+  top: 30%;
+  font-style: normal;
+  font-size: clamp(18px, 3vw, 30px);
+  color: #ff7a8f;
+  animation: heart-up 1.2s ease-out forwards;
+}
+.buddy-hearts i:nth-child(even) {
+  color: #ffc94d;
+}
+@keyframes heart-up {
+  0% {
+    transform: translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120%) scale(1.1);
+    opacity: 0;
+  }
+}
+@keyframes bubble-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buddy-hearts i,
+  .buddy-bubble,
+  .buddy-dance .buddy-pet .pet {
+    animation: none;
+  }
+}
+
+/* obchod: oblečky rozdělené podle toho, kam se nosí */
+.shop-group {
+  display: grid;
+  gap: 10px;
+}
+.shop-group-title {
+  margin: 6px 0 0;
+  font-size: 20px;
 }
