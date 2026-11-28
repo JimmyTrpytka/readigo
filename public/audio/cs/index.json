@@ -2,6 +2,7 @@
   "instr.build_syllables",
   "instr.letter_by_sound",
   "instr.letter_case",
+  "instr.missing_syllable",
   "instr.picture_to_word",
   "instr.sentence_gap",
   "instr.sentence_order",
