@@ -18,7 +18,7 @@ import { Buddy, type BuddyEvent } from "../pet/Buddy";
 import { TaskView } from "../tasks/TaskViews";
 import { MissionResult } from "./MissionResult";
 
-const PRAISE = ["fb.correct", "fb.correct2", "fb.correct3"];
+const PRAISE = Array.from({ length: 8 }, (_, i) => `fb.correct${i + 1}`);
 
 export function MissionScreen({ worldId, node }: { worldId: string; node: number }) {
   const t = useT();
@@ -60,6 +60,7 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
   // parťák: poslední událost + pořadové číslo (spouští novou reakci), série správných odpovědí
   const [buddy, setBuddy] = useState<{ event: BuddyEvent; id: number }>({ event: { kind: "start" }, id: 1 });
   const streak = useRef(0);
+  const lastPraise = useRef<string | null>(null);
   const cheer = useCallback((event: BuddyEvent) => setBuddy((b) => ({ event, id: b.id + 1 })), []);
   const [outcome, setOutcome] = useState<MissionOutcome | null>(null);
   const saving = useRef(false);
@@ -101,10 +102,13 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
       if (res.outcome === "correct") {
         setLocked(true);
         audio.effect("correct");
-        const key = PRAISE[run.results.length % PRAISE.length]!;
+        // náhodná pochvala, ale ne dvakrát stejná po sobě
+        const options = PRAISE.filter((k) => k !== lastPraise.current);
+        const key = options[Math.floor(Math.random() * options.length)]!;
+        lastPraise.current = key;
         void audio.say(key);
         streak.current += 1;
-        cheer({ kind: "correct", streak: streak.current });
+        cheer({ kind: "correct", streak: streak.current, text: pack.instructions[key] });
         window.setTimeout(() => {
           setRun(res.run);
           setLocked(false);
@@ -113,7 +117,7 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
         audio.effect("retry");
         void audio.say("fb.retry");
         streak.current = 0;
-        cheer({ kind: "retry" });
+        cheer({ kind: "retry", text: pack.instructions["fb.retry"] });
         setRun(res.run);
       } else {
         audio.effect("retry");
@@ -122,7 +126,7 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
         setRun(res.run);
       }
     },
-    [locked, run, ctx, cheer],
+    [locked, run, ctx, cheer, pack],
   );
 
   if (outcome || finished) {

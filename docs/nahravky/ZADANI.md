@@ -10,6 +10,8 @@ Pro začátek stačí 13 pokynů, které dítěti říkají, co má v úloze ud�
 
 **Zvolený hlas:** Liza (Higgsfield, Text to Speech V2, engine ElevenLabs). Hotové a zapojené nahrávky: `instr.build_syllables`, `instr.word_to_picture`, `instr.picture_to_word`. Zapojení dalších souborů: `scripts/audio-import.sh cs <klíč>=<soubor.mp3> …`. Skript ořízne ticho, srovná hlasitost a zapíše soubor do `index.json`.
 
+**Druhá vlna:** pochvaly a hlášky ([`druha-vlna-pochvaly.csv`](druha-vlna-pochvaly.csv), 14 frází, stejný hlas Liza). Pochvaly po správné odpovědi se střídají náhodně a v bublině parťáka je vždy stejný text, jaký zazní.
+
 ## 1. Jaký hlas hledáme
 
 - **Jeden hlas pro celou hru.** Dítě si na něj zvykne jako na průvodce.

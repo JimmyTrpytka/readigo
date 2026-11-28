@@ -9,18 +9,18 @@ import { type PetPose, PetSvg } from "./PetSvg";
  */
 export type BuddyEvent =
   | { kind: "start" }
-  | { kind: "correct"; streak: number }
-  | { kind: "retry" }
+  | { kind: "correct"; streak: number; text?: string }
+  | { kind: "retry"; text?: string }
   | { kind: "reveal" }
   | { kind: "tap" };
 
-const CORRECT_KEYS = ["buddy.correct.1", "buddy.correct.2", "buddy.correct.3", "buddy.correct.4", "buddy.correct.5"];
 const TAP_KEYS = ["buddy.tap.1", "buddy.tap.2", "buddy.tap.3", "buddy.tap.4"];
 
 /** Řada správných odpovědí, od které parťák tancuje. */
 export const STREAK_DANCE = 3;
 
-function reaction(ev: BuddyEvent, n: number): { pose: PetPose; text: UiKey; hearts: boolean; dance: boolean; ms: number } {
+/** text = klíč překladu, say = přesně to, co zaznělo (bublina = hlas). */
+function reaction(ev: BuddyEvent, n: number): { pose: PetPose; text: UiKey; say?: string; hearts: boolean; dance: boolean; ms: number } {
   switch (ev.kind) {
     case "start":
       return { pose: "cheer", text: "buddy.start", hearts: false, dance: false, ms: 2200 };
@@ -28,14 +28,15 @@ function reaction(ev: BuddyEvent, n: number): { pose: PetPose; text: UiKey; hear
       const streak = ev.streak >= STREAK_DANCE && ev.streak % STREAK_DANCE === 0;
       return {
         pose: "cheer",
-        text: (streak ? "buddy.streak" : CORRECT_KEYS[n % CORRECT_KEYS.length]) as UiKey,
+        text: streak ? "buddy.streak" : "buddy.correct",
+        say: streak ? undefined : ev.text,
         hearts: true,
         dance: streak,
         ms: 1600,
       };
     }
     case "retry":
-      return { pose: "think", text: "mission.retry", hearts: false, dance: false, ms: 2200 };
+      return { pose: "think", text: "mission.retry", say: ev.text, hearts: false, dance: false, ms: 2200 };
     case "reveal":
       return { pose: "idle", text: "mission.reveal", hearts: false, dance: false, ms: 2600 };
     case "tap":
@@ -64,7 +65,7 @@ export function Buddy({ pet, event, eventId, onTap }: { pet: Pet; event: BuddyEv
     <div className={`buddy ${r?.dance ? "buddy-dance" : ""}`}>
       {r && (
         <div className="buddy-bubble" key={`b${active!.id}`} role="status" aria-live="polite" data-testid="buddy-bubble">
-          {t(r.text, { name: pet.name })}
+          {r.say ?? t(r.text, { name: pet.name })}
         </div>
       )}
       <button className="buddy-pet" onClick={onTap} aria-label={t("buddy.tapLabel", { name: pet.name })} data-testid="buddy">
