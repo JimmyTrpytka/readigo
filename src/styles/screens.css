@@ -639,6 +639,8 @@
 @media (min-width: 1100px) {
   .mission {
     padding-bottom: calc(24px + var(--safe-bottom));
+    /* parťák má vlastní pruh vlevo, karta s úlohou ho nepřekrývá */
+    padding-left: calc(var(--buddy) + 28px + var(--safe-left));
   }
 }
 .mission-wrap {
@@ -1754,4 +1756,255 @@
   font-size: 24px;
   font-weight: 800;
   letter-spacing: 0.02em;
+}
+
+/* ---------- dnešní výprava ---------- */
+.daily {
+  display: grid;
+  gap: 10px;
+}
+.daily-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.daily-main {
+  flex: 1;
+  min-width: 0;
+}
+.daily h2 {
+  margin: 0;
+}
+.daily-sub {
+  margin: 2px 0 6px;
+  color: var(--ink-soft);
+}
+.daily-stars {
+  display: flex;
+  gap: 6px;
+}
+.daily-stars svg {
+  width: 34px;
+  height: 34px;
+  filter: grayscale(1) opacity(0.35);
+}
+.daily-stars svg.on {
+  filter: none;
+}
+.chest {
+  width: 110px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: default;
+  filter: grayscale(0.7) opacity(0.6);
+}
+.chest.ready {
+  cursor: pointer;
+  filter: none;
+  animation: bob 1.2s ease-in-out infinite;
+}
+.chest.opened {
+  filter: none;
+}
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.week-day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 40px;
+}
+.week-day small {
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.week-day i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px dashed rgba(43, 35, 64, 0.25);
+  display: grid;
+  place-items: center;
+}
+.week-day.stamped i {
+  border: 3px solid var(--leaf);
+  background: #e9f9ee;
+}
+.week-day.today small {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.week-day i svg {
+  width: 24px;
+  height: 24px;
+}
+.week-bonus {
+  margin-left: auto;
+}
+.daily-hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.node-rest {
+  background: #dfe6ff;
+  border-color: rgba(43, 35, 64, 0.5);
+  cursor: default;
+}
+.node-rest svg {
+  width: 38px;
+  height: 38px;
+}
+.node-rest-note {
+  font-weight: 800;
+  font-size: 14px;
+  background: #dfe6ff;
+  border-radius: 999px;
+  padding: 0 8px;
+  margin-top: 2px;
+}
+.gift-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+.gift-item {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+.gift-item svg {
+  width: 96px;
+  height: 96px;
+}
+.quest-note {
+  margin: 0;
+  background: #fff3c4;
+  border-radius: 14px;
+  padding: 8px 12px;
+  font-weight: 700;
+  text-align: center;
+}
+.quest-pill {
+  font-size: 15px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+/* je to pravda? */
+.truth-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+}
+.truth-option svg {
+  width: 40px;
+  height: 40px;
+}
+
+/* přečti a udělej */
+.do-objects,
+.do-places {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.do-object,
+.do-place {
+  position: relative;
+  border: 3px solid var(--line, #e4dfee);
+  background: #fff;
+  border-radius: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(43, 35, 64, 0.12);
+  padding: 6px;
+}
+.do-object {
+  width: clamp(84px, 13vw, 120px);
+  aspect-ratio: 1;
+}
+.do-object svg {
+  width: 100%;
+  height: 100%;
+}
+.do-object.selected {
+  border-color: var(--teal);
+  background: #e6f7f3;
+  transform: translateY(-4px);
+}
+.do-place {
+  width: clamp(120px, 20vw, 190px);
+  aspect-ratio: 1;
+  background: #fff7e8;
+}
+.do-place-pic {
+  width: 100%;
+  height: 100%;
+}
+.do-place.filled {
+  border-color: var(--leaf);
+  background: #e9f9ee;
+}
+.do-placed {
+  position: absolute;
+  width: 55%;
+  left: 22%;
+  top: 8%;
+  animation: bubble-in 0.3s ease-out;
+}
+.do-object.hinted,
+.do-place.hinted {
+  animation: bob 0.8s ease-in-out infinite;
+  border-color: var(--sun);
+}
+
+/* nálepky */
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+}
+.sticker {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  align-content: center;
+  background: radial-gradient(circle at 35% 30%, #fff 0 40%, #fff3c4 41%);
+  border: 4px dashed var(--sun);
+  box-shadow: 0 4px 0 rgba(43, 35, 64, 0.12);
+  transform: rotate(-4deg);
+  width: 104px;
+}
+.sticker svg {
+  width: 52px;
+  height: 52px;
+}
+.sticker-letter {
+  font-size: 30px;
+  font-weight: 800;
+}
+.sticker-name {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
+}
+.sticker.locked {
+  filter: grayscale(1) opacity(0.35);
+  border-style: dotted;
 }

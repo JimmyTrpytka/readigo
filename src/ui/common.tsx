@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { ITEM_ART } from "../art/items";
 import { WORD_ART } from "../art/words";
+import { CS_HUNTS } from "../content/cs/hunts";
 import { useT } from "../i18n";
 import { navigate } from "../app/router";
 import { audio } from "../app/services";
@@ -220,3 +221,24 @@ export function ConfirmDialog({
     </Modal>
   );
 }
+
+/** Nálepka za téma nebo písmeno z „Najdi všechna slova“. */
+export function Sticker({ id, locked }: { id: string; locked?: boolean }) {
+  const hunt = HUNT_BY_ID.get(id);
+  if (!hunt) return null;
+  return (
+    <div className={`sticker ${locked ? "locked" : ""} sticker-${hunt.kind}`} aria-label={hunt.label} title={hunt.label}>
+      {hunt.kind === "topic" && hunt.icon ? (
+        WORD_ART[hunt.icon] ? (
+          <Picture id={hunt.icon} />
+        ) : (
+          <ItemPicture id={hunt.icon} />
+        )
+      ) : (
+        <span className="sticker-letter">{(hunt.grapheme ?? hunt.label).split("|")[0]!.toLocaleUpperCase("cs")}</span>
+      )}
+      <span className="sticker-name">{hunt.label}</span>
+    </div>
+  );
+}
+const HUNT_BY_ID = new Map(CS_HUNTS.map((h) => [h.id, h]));

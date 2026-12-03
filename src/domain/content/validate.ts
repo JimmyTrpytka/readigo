@@ -94,6 +94,19 @@ export function validatePack(pack: ContentPack, knownImages?: Set<string>): Cont
       }
     }
   }
+  // rýmy: každé slovo jen v jedné skupině (jinak by „nerýmující se“ možnost mohla rýmovat)
+  const rhymeOwner = new Map<string, string>();
+  for (const g of pack.rhymes ?? []) {
+    if (g.words.length < 2) issues.push({ id: g.id, message: "rhyme_group_needs_2_words" });
+    for (const w of g.words) {
+      if (rhymeOwner.has(w)) issues.push({ id: g.id, message: `rhyme_word_in_two_groups:${w}` });
+      rhymeOwner.set(w, g.id);
+    }
+  }
+  for (const t of pack.truths ?? []) {
+    dup(`truth:${t.id}`);
+    if (!images.has(t.image)) issues.push({ id: t.id, message: `unknown_image:${t.image}` });
+  }
   for (const st of pack.stories) {
     dup(`story:${st.id}`);
     if (st.sentences.length < 2 || st.sentences.length > 5) issues.push({ id: st.id, message: "story_length_2_5" });

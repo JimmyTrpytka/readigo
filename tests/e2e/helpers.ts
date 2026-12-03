@@ -46,6 +46,10 @@ export async function solveTask(page: Page) {
         }
       }
     }
+  } else if (type === "read-do") {
+    const [obj, place] = sol.split("|");
+    await page.locator(`.do-object[data-id="${obj}"]`).click();
+    await page.locator(`.do-place[data-id="${place}"]`).click();
   } else if (type === "word-hunt") {
     for (const w of sol.split("|")) await page.locator(`.hunt-word[data-word="${w}"]`).click();
   } else if (type === "pet-mistake") {
@@ -62,7 +66,7 @@ export async function solveTask(page: Page) {
 /** Zvolí špatnou odpověď (jen u výběrových úloh). Vrací false, když úloha není výběrová. */
 export async function answerWrong(page: Page): Promise<boolean> {
   const type = await page.locator("main").getAttribute("data-task-type");
-  if (!type || ["syllable-build", "letter-build", "sentence-order", "pet-mistake", "word-hunt"].includes(type)) return false;
+  if (!type || ["syllable-build", "letter-build", "sentence-order", "pet-mistake", "word-hunt", "read-do"].includes(type)) return false;
   const sol = (await page.getByTestId("task").getAttribute("data-solution")) ?? "";
   const wrong = page.locator(`.option:not([data-option="${sol}"]):not([disabled])`).first();
   await wrong.click();

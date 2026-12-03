@@ -12,6 +12,7 @@ import { useT, type UiKey } from "../../i18n";
 import { BackButton, CoinPill, Picture } from "../common";
 import { Coin, IconCheck, IconLock, IconStar, IconUndo } from "../icons";
 import { PetSvg } from "../pet/PetSvg";
+import { DailyQuest } from "./DailyQuest";
 
 const WORLD_ART: Record<WorldId, string[]> = {
   letters: ["auto", "motyl", "sova"],
@@ -49,6 +50,8 @@ export function MapScreen() {
           <span className="spacer" />
           <CoinPill coins={profile.wallet.coins} />
         </div>
+
+        <DailyQuest />
 
         {profile.customWords.length >= 3 && (
           <button className="btn btn-lav" onClick={() => navigate("mission/custom/0")}>
@@ -99,7 +102,7 @@ export function MapScreen() {
                     rewards,
                   );
                   const label = `${big ? t("map.bigMission") : t("map.node", { n: n + 1 })} – ${
-                    state === "done" ? t("map.done") : state === "locked" ? t("map.locked") : ""
+                    state === "done" ? t("map.done") : state === "locked" ? t("map.locked") : state === "rest" ? t("map.rest") : ""
                   } – ${t("common.coins", { n: coins })}`;
                   return (
                     <div key={n} className="node-wrap" style={{ left: `${ZIGZAG[n % ZIGZAG.length]}%`, top: n * 96 + 8 }}>
@@ -111,7 +114,7 @@ export function MapScreen() {
                       <button
                         ref={isNext ? nextRef : undefined}
                         className={`node node-${state} ${big ? "node-big" : ""} ${isNext ? "node-next" : ""}`}
-                        disabled={state === "locked"}
+                        disabled={state === "locked" || state === "rest"}
                         aria-label={label}
                         data-testid={`node-${world.id}-${n}`}
                         onClick={() => {
@@ -119,7 +122,9 @@ export function MapScreen() {
                           navigate(`mission/${world.id}/${n}`);
                         }}
                       >
-                        {state === "locked" ? (
+                        {state === "rest" ? (
+                          <IconMoon />
+                        ) : state === "locked" ? (
                           <IconLock />
                         ) : state === "done" ? (
                           <IconCheck />
@@ -134,6 +139,7 @@ export function MapScreen() {
                         <Coin />
                         {coins}
                       </span>
+                      {state === "rest" && <span className="node-rest-note">{t("map.restShort")}</span>}
                     </div>
                   );
                 })}
@@ -202,5 +208,13 @@ function BonusWorld({ world }: { world: WorldConfig }) {
         })}
       </div>
     </section>
+  );
+}
+
+function IconMoon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden>
+      <path d="M21 4a12 12 0 1 0 7 19A10 10 0 0 1 21 4z" fill="#FFC94D" stroke="#2B2340" strokeWidth="2.5" strokeLinejoin="round" />
+    </svg>
   );
 }

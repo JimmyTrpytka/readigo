@@ -58,6 +58,7 @@ export function createProfile(input: NewProfileInput, householdId: string, now: 
       levelShift: 0,
       unlockedWorlds: input.unlockedWorlds ?? [],
       dailyCoinCap: DEFAULT_DAILY_CAP,
+      dailyNewMissions: 3,
     },
     pet: null,
     wallet: { coins: 0, xp: 0, earnedDay: "", earnedToday: 0 },

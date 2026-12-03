@@ -11,7 +11,10 @@ export type TaskType =
   | "sentence-order"
   | "story-question"
   | "pet-mistake"
-  | "word-hunt";
+  | "word-hunt"
+  | "sentence-truth"
+  | "read-do"
+  | "rhyme";
 
 interface TaskBase {
   /** Unikátní v rámci mise. */
@@ -146,6 +149,33 @@ export interface WordHuntTask extends TaskBase {
   targets: string[];
 }
 
+/** Je to pravda? Obrázek + věta, odpověď „ano“ / „ne“. */
+export interface SentenceTruthTask extends TaskBase {
+  type: "sentence-truth";
+  text: string;
+  image: string;
+  options: string[];
+  answer: "ano" | "ne";
+}
+
+/** Přečti a udělej: vyber věc a místo podle pokynu. */
+export interface ReadDoTask extends TaskBase {
+  type: "read-do";
+  text: string;
+  objects: string[];
+  places: string[];
+  answer: { object: string; place: string };
+}
+
+/** Rýmy: které slovo se rýmuje s daným slovem. */
+export interface RhymeTask extends TaskBase {
+  type: "rhyme";
+  word: string;
+  image?: string;
+  options: string[];
+  answer: string;
+}
+
 export type Task =
   | BuildTask
   | WordToPictureTask
@@ -158,7 +188,10 @@ export type Task =
   | SentenceOrderTask
   | StoryQuestionTask
   | PetMistakeTask
-  | WordHuntTask;
+  | WordHuntTask
+  | SentenceTruthTask
+  | ReadDoTask
+  | RhymeTask;
 
 export interface TaskResult {
   taskId: string;

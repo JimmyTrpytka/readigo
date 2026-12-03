@@ -7,6 +7,7 @@ import { makeBackup, parseBackup } from "../../domain/backup/backup";
 import type { Level, WordItem } from "../../domain/content/types";
 import { validateWord } from "../../domain/content/validate";
 import { DAILY_CAP_CHOICES, DEFAULT_DAILY_CAP } from "../../domain/economy/types";
+import { DAILY_NEW_CHOICES, DEFAULT_DAILY_NEW } from "../../domain/progress/daily";
 import { getMethod } from "../../domain/methods";
 import { newId } from "../../domain/profile/factory";
 import { type MissionLog, type PlaySession, type Profile, SCHEMA_VERSION } from "../../domain/profile/types";
@@ -198,6 +199,24 @@ function SettingsTab({ profile, voiceStatus }: { profile: Profile; voiceStatus: 
               </button>
             ))}
           </div>
+        </div>
+        <div className="field">
+          <span>{t("parent.dailyNew")}</span>
+          <div className="choices" role="radiogroup">
+            {DAILY_NEW_CHOICES.map((v) => (
+              <button
+                key={v}
+                role="radio"
+                className="choice"
+                aria-checked={(s.dailyNewMissions ?? DEFAULT_DAILY_NEW) === v}
+                onClick={() => set({ dailyNewMissions: v })}
+                data-testid={`daily-new-${v}`}
+              >
+                {v === 0 ? t("parent.dailyNew.none") : t("parent.dailyNew.n", { n: v, mis: v >= 5 ? "misí" : "mise" })}
+              </button>
+            ))}
+          </div>
+          <small>{t("parent.dailyNewNote")}</small>
         </div>
         <div className="field">
           <span>{t("parent.coinCap")}</span>

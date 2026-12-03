@@ -35,6 +35,7 @@ export const ANALYTIC_SYNTHETIC: ReadingMethod = {
     {
       id: "firstWords",
       tasks: [
+        { type: "rhyme", weight: 1 },
         { type: "word-to-picture", weight: 3 },
         { type: "picture-to-word", weight: 3 },
         { type: "syllable-build", weight: 2 },
@@ -46,6 +47,7 @@ export const ANALYTIC_SYNTHETIC: ReadingMethod = {
     {
       id: "words",
       tasks: [
+        { type: "rhyme", weight: 1 },
         { type: "word-hunt", weight: 2 },
         { type: "picture-to-word", weight: 3 },
         { type: "word-to-picture", weight: 2 },
@@ -59,6 +61,8 @@ export const ANALYTIC_SYNTHETIC: ReadingMethod = {
     {
       id: "sentences",
       tasks: [
+        { type: "read-do", weight: 1 },
+        { type: "sentence-truth", weight: 2 },
         { type: "word-hunt", weight: 1 },
         { type: "sentence-picture", weight: 3 },
         { type: "sentence-gap", weight: 2 },
@@ -70,7 +74,11 @@ export const ANALYTIC_SYNTHETIC: ReadingMethod = {
     },
     {
       id: "stories",
-      tasks: [{ type: "story-question", weight: 1 }],
+      tasks: [
+        { type: "story-question", weight: 3 },
+        { type: "sentence-truth", weight: 1 },
+        { type: "read-do", weight: 1 },
+      ],
       levels: [1, 1, 2, 3, 4, 4],
       syllableSeparators: "never",
       textCase: "sentence",
@@ -114,6 +122,7 @@ export const GENETIC: ReadingMethod = {
     {
       id: "firstWords",
       tasks: [
+        { type: "rhyme", weight: 1 },
         { type: "letter-build", weight: 4 },
         { type: "word-to-picture", weight: 2 },
         { type: "picture-to-word", weight: 1 },
@@ -125,6 +134,7 @@ export const GENETIC: ReadingMethod = {
     {
       id: "words",
       tasks: [
+        { type: "rhyme", weight: 1 },
         { type: "word-hunt", weight: 2 },
         { type: "letter-build", weight: 2 },
         { type: "picture-to-word", weight: 3 },
@@ -147,6 +157,8 @@ export const GENETIC: ReadingMethod = {
     {
       id: "sentences",
       tasks: [
+        { type: "read-do", weight: 1 },
+        { type: "sentence-truth", weight: 2 },
         { type: "word-hunt", weight: 1 },
         { type: "sentence-picture", weight: 3 },
         { type: "sentence-gap", weight: 2 },
@@ -160,7 +172,11 @@ export const GENETIC: ReadingMethod = {
     },
     {
       id: "stories",
-      tasks: [{ type: "story-question", weight: 1 }],
+      tasks: [
+        { type: "story-question", weight: 3 },
+        { type: "sentence-truth", weight: 1 },
+        { type: "read-do", weight: 1 },
+      ],
       levels: [1, 1, 2, 3, 4, 4],
       syllableSeparators: "never",
       textCase: "sentence",

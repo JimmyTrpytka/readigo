@@ -63,6 +63,8 @@ export interface ProfileSettings {
   unlockedWorlds: WorldId[];
   /** Denní strop mincí; 0 = bez limitu. Chybí u starších profilů → výchozí hodnota. */
   dailyCoinCap?: number;
+  /** Kolik nových misí denně (0 = bez limitu). Chybí → 3. */
+  dailyNewMissions?: number;
 }
 
 export interface NodeProgress {
@@ -114,6 +116,14 @@ export interface Profile {
   onboardingDone: boolean;
   /** Verze uložení postupu (2 = delší světy). Chybí u starších profilů. */
   progressVersion?: number;
+  /** Dnešní výprava (nové mise, truhla). */
+  daily?: { day: string; newDone: number; chestOpened: boolean };
+  /** Dny se splněnou výpravou (razítka v kalendáři). */
+  stampDays?: string[];
+  /** Týdny (pondělí), za které už byl vyzvednut týdenní dárek. */
+  weekBonusClaimed?: string[];
+  /** Nálepky za hledání slov: id sady → čas získání. */
+  stickers?: Record<string, number>;
 }
 
 export interface MissionLog {

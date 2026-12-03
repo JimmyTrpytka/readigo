@@ -6,6 +6,7 @@ import { useActiveTime } from "../../app/useActiveTime";
 import { SHOP_ITEMS } from "../../content/shop-items";
 import type { HouseSlot } from "../../domain/economy/types";
 import { petMood } from "../../domain/pet/care";
+import { dailyToday, questTarget } from "../../domain/progress/daily";
 import { useT, type UiKey } from "../../i18n";
 import { otherPets } from "../../domain/pet/collection";
 import { CoinPill, Feedback, ItemPicture, Modal } from "../common";
@@ -40,6 +41,9 @@ export function Home() {
   const [view, setView] = useState<"room" | "garden">("room");
   const [slotPick, setSlotPick] = useState<{ id: string; type: HouseSlot } | null>(null);
   const [floating, setFloating] = useState<string | null>(null);
+  const [now] = useState(() => Date.now());
+  const questNow = { n: Math.min(questTarget(profile.settings), dailyToday(profile, now).newDone), total: questTarget(profile.settings) };
+  const questDoneNow = questNow.n >= questNow.total;
 
   const react = (p: PetPose, ms = 1600) => {
     setPose(p);
@@ -229,6 +233,9 @@ export function Home() {
         <nav className="home-nav">
           <button className="btn btn-primary btn-big adventure" onClick={() => navigate("map")} data-testid="go-map">
             <IconMap /> {t("home.adventure")}
+            <span className="quest-pill" data-testid="home-quest">
+              {questDoneNow ? t("home.questDone") : t("home.quest", { n: questNow.n, total: questNow.total })}
+            </span>
           </button>
           <div className="home-links">
             <button className="btn btn-sun" onClick={() => navigate("shop")} data-testid="go-shop">

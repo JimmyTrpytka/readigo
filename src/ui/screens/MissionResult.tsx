@@ -3,12 +3,13 @@ import { audio } from "../../app/services";
 import { useActive } from "../../app/store";
 import { missionFullCoins } from "../../domain/economy/rewards";
 import { rewardConfigFor } from "../../domain/economy/types";
+import { questTarget } from "../../domain/progress/daily";
 import { getMethod } from "../../domain/methods";
 import { summarize, type MissionRun } from "../../domain/mission/engine";
 import type { MissionOutcome } from "../../domain/progress/progression";
 import { nextNode } from "../../domain/progress/progression";
 import { useT } from "../../i18n";
-import { Confetti, Picture } from "../common";
+import { Confetti, Picture, Sticker } from "../common";
 import { Coin, IconBook, IconHome, IconMap, IconStar } from "../icons";
 import { PetSvg } from "../pet/PetSvg";
 import { sessionLearningMs } from "../../app/useActiveTime";
@@ -32,6 +33,8 @@ export function MissionResult({ outcome, run, worldId }: { outcome: MissionOutco
   }
   const u = outcome.unlocks;
   const rewards = rewardConfigFor(profile.settings);
+  // výprava právě splněna (tato mise byla poslední potřebná)
+  const questJustDone = (outcome.profile.daily?.newDone ?? 0) === questTarget(outcome.profile.settings);
   const cap = rewards.dailyCap;
   const fullCoins = missionFullCoins(
     {
@@ -79,7 +82,22 @@ export function MissionResult({ outcome, run, worldId }: { outcome: MissionOutco
           )}
           <p className="hint">{t("result.firstTry", { n: sum.firstTry, total: sum.total })}</p>
           {suggestBreak && <p className="break-note">{t("result.break")}</p>}
+          {!outcome.replay && questJustDone && (
+            <p className="quest-note" data-testid="quest-done">
+              {t("result.questDone")}
+            </p>
+          )}
 
+          {outcome.newStickers.length > 0 && (
+            <div data-testid="new-stickers">
+              <h3>{t("result.newStickers")}</h3>
+              <div className="new-cards">
+                {outcome.newStickers.map((id) => (
+                  <Sticker key={id} id={id} />
+                ))}
+              </div>
+            </div>
+          )}
           {outcome.newCards.length > 0 && (
             <div>
               <h3>{t("result.newCards")}</h3>

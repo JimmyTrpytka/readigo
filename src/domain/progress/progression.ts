@@ -3,6 +3,7 @@ import type { Level } from "../content/types";
 import { credit, missionCoins, type Reward } from "../economy/rewards";
 import type { RewardConfig } from "../economy/types";
 import { getMethod, LEGACY_WORLD_LENGTHS } from "../methods";
+import { newMissionsLeft, recordNewMission } from "./daily";
 import type { ReadingMethod, WorldConfig, WorldId } from "../methods/types";
 import type { MissionPlan, TaskResult } from "../mission/types";
 import type { Profile } from "../profile/types";
@@ -31,13 +32,21 @@ export function isNodeUnlocked(profile: Profile, method: ReadingMethod, worldIdx
   return !!profile.progress[nodeKey(world.id, nodeIndex - 1)];
 }
 
-export type NodeState = "locked" | "open" | "done";
+/** „rest“ = mise je na řadě, ale dnešní výprava je hotová → zítra. */
+export type NodeState = "locked" | "open" | "done" | "rest";
 
-export function nodeState(profile: Profile, method: ReadingMethod, worldIdx: number, nodeIndex: number): NodeState {
+export function nodeState(profile: Profile, method: ReadingMethod, worldIdx: number, nodeIndex: number, now = Date.now()): NodeState {
   const world = method.worlds[worldIdx];
   if (!world) return "locked";
   if (profile.progress[nodeKey(world.id, nodeIndex)]) return "done";
-  return isNodeUnlocked(profile, method, worldIdx, nodeIndex) ? "open" : "locked";
+  if (!isNodeUnlocked(profile, method, worldIdx, nodeIndex)) return "locked";
+  return newMissionsLeft(profile, now) > 0 ? "open" : "rest";
+}
+
+/** Smí se mise spustit (splněná se smí vždy opakovat, nová jen v rámci dnešního limitu)? */
+export function canPlayNode(profile: Profile, method: ReadingMethod, worldIdx: number, nodeIndex: number, now = Date.now()): boolean {
+  const s = nodeState(profile, method, worldIdx, nodeIndex, now);
+  return s === "open" || s === "done";
 }
 
 // ---------- bonusové mise ----------
@@ -123,6 +132,8 @@ export interface MissionOutcome {
   replay: boolean;
   unlocks: MilestoneUnlocks | null;
   newCards: string[];
+  /** Nově získané nálepky (id sad „najdi všechna slova“). */
+  newStickers: string[];
 }
 
 /**
@@ -167,6 +178,10 @@ export function completeMission(args: {
   const { wallet, reward } = credit(profile.wallet, amount, config, now);
   profile = { ...profile, wallet };
 
+  // denní výprava: počítají se jen poprvé splněné mise hlavní cesty
+  const isBonus = !!getMethod(profile.settings.methodId).bonusWorlds?.some((w) => w.id === plan.worldId);
+  if (!replay && !isBonus) profile = recordNewMission(profile, now);
+
   // pokrok
   if (!isCustom) {
     profile = {
@@ -199,6 +214,19 @@ export function completeMission(args: {
   }
   profile = { ...profile, album };
 
+  // nálepky: za každé dokončené hledání slov k tématu / písmenu jedna nálepka
+  const stickers = { ...(profile.stickers ?? {}) };
+  const newStickers: string[] = [];
+  for (const r of results) {
+    if (!r.itemKey.startsWith("hunt:")) continue;
+    const id = r.itemKey.slice(5);
+    if (stickers[id] === undefined) {
+      stickers[id] = now;
+      newStickers.push(id);
+    }
+  }
+  profile = { ...profile, stickers };
+
   // mazlíček se raduje, že se učil s dítětem
   if (profile.pet) profile = { ...profile, pet: { ...profile.pet, joy: Math.min(100, profile.pet.joy + 5) } };
 
@@ -214,7 +242,7 @@ export function completeMission(args: {
     }
   }
 
-  return { profile, skills, reward, replay, unlocks, newCards };
+  return { profile, skills, reward, replay, unlocks, newCards, newStickers };
 }
 
 export function applyMilestone(profile: Profile, m: MilestoneUnlocks): Profile {

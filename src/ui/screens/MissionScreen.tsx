@@ -258,6 +258,8 @@ function solutionFor(task: Task): string | undefined {
       return task.petCorrect ? "right" : `wrong|${task.text}`;
     case "word-hunt":
       return task.targets.join("|");
+    case "read-do":
+      return `${task.answer.object}|${task.answer.place}`;
     default:
       return "answer" in task ? task.answer : undefined;
   }

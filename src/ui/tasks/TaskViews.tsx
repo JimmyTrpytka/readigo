@@ -17,9 +17,12 @@ import type {
   Task,
   WordToPictureTask,
   WordHuntTask,
+  SentenceTruthTask,
+  ReadDoTask,
+  RhymeTask,
 } from "../../domain/mission/types";
 import type { Pet } from "../../domain/profile/types";
-import { useT } from "../../i18n";
+import { useT, type UiKey } from "../../i18n";
 import { WORD_ART } from "../../art/words";
 import { ItemPicture, Picture, ReadText } from "../common";
 import { IconBulb, IconSpeaker, IconThumbDown, IconThumbUp, OkBadge, RetryBadge } from "../icons";
@@ -614,6 +617,158 @@ export function PetMistake({ task, revealed, locked, pet, onAnswer, onHint }: Ta
   );
 }
 
+// ---------- je to pravda? ----------
+
+export function SentenceTruth({ task, revealed, locked, onAnswer, onHint }: TaskProps<SentenceTruthTask>) {
+  const t = useT();
+  return (
+    <div className="task-body">
+      <Picture id={task.image} className="prompt-pic" />
+      <p className="prompt-sentence read">{task.text}</p>
+      <Options
+        kind="text"
+        options={task.options}
+        answer={task.answer}
+        render={(o) => (
+          <span className="truth-option">
+            {o === "ano" ? <IconThumbUp /> : <IconThumbDown />}
+            {t(o === "ano" ? "truth.yes" : "truth.no")}
+          </span>
+        )}
+        onPick={(_, ok) => onAnswer(ok)}
+        revealed={revealed}
+        locked={locked}
+        eliminated={[]}
+      />
+      <div className="task-tools">
+        <HintButton
+          onClick={() => {
+            onHint();
+            void audio.speak(task.text);
+          }}
+          disabled={locked || revealed || audio.getVoiceStatus() !== "ready"}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ---------- přečti a udělej ----------
+
+export function ReadDo({ task, revealed, locked, onAnswer, onHint }: TaskProps<ReadDoTask>) {
+  const t = useT();
+  const [obj, setObj] = useState<string | null>(null);
+  const [placed, setPlaced] = useState<{ object: string; place: string } | null>(null);
+  const [wrongs, setWrongs] = useState(0);
+  const [hint, setHint] = useState(false);
+  const shown = revealed ? task.answer : placed;
+
+  const put = (place: string) => {
+    if (!obj || locked || revealed || placed) return;
+    const ok = obj === task.answer.object && place === task.answer.place;
+    if (ok) {
+      audio.effect("pop");
+      setPlaced({ object: obj, place });
+      onAnswer(true);
+    } else {
+      setWrongs((w) => w + 1);
+      setObj(null);
+      onAnswer(false);
+    }
+  };
+
+  return (
+    <div className="task-body read-do">
+      <p className="prompt-sentence read">{task.text}</p>
+      <p className="hint center">{obj ? t("do.pickPlace") : t("do.pickObject")}</p>
+      <div className="do-objects">
+        {task.objects.map((o) => (
+          <button
+            type="button"
+            key={o}
+            className={`do-object ${obj === o ? "selected" : ""} ${hint && o === task.answer.object && !obj ? "hinted" : ""}`}
+            data-id={o}
+            aria-pressed={obj === o}
+            aria-label={t(`item.${o}` as UiKey)}
+            disabled={locked || revealed || !!placed || shown?.object === o}
+            onClick={() => {
+              audio.effect("tap");
+              setObj(o);
+            }}
+          >
+            <ItemPicture id={o} />
+          </button>
+        ))}
+      </div>
+      <div className="do-places">
+        {task.places.map((p) => (
+          <button
+            type="button"
+            key={p}
+            className={`do-place ${shown?.place === p ? "filled" : ""} ${hint && obj && p === task.answer.place ? "hinted" : ""}`}
+            data-id={p}
+            aria-label={t(`item.${p}` as UiKey)}
+            disabled={locked || revealed || !!placed || !obj}
+            onClick={() => put(p)}
+          >
+            <ItemPicture id={p} className="do-place-pic" />
+            {shown?.place === p && <ItemPicture id={shown.object} className="do-placed" />}
+          </button>
+        ))}
+      </div>
+      {wrongs > 0 && !placed && !revealed && <p className="hint center">{t("do.again")}</p>}
+      <div className="task-tools">
+        <HintButton
+          onClick={() => {
+            onHint();
+            setHint(true);
+          }}
+          disabled={locked || revealed || !!placed}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ---------- rýmy ----------
+
+export function Rhyme({ task, revealed, locked, onAnswer, onHint }: TaskProps<RhymeTask>) {
+  const t = useT();
+  const { eliminated, eliminate } = useEliminate(task.options, task.answer);
+  return (
+    <div className="task-body">
+      <div className="row center">
+        {task.image && <Picture id={task.image} className="prompt-pic small" />}
+        <span className="read prompt-word">{task.word}</span>
+        <ListenButton onClick={() => void audio.speak(task.word)} label={t("common.listen")} />
+      </div>
+      <p className="hint center">{t("rhyme.question", { word: task.word })}</p>
+      <Options
+        kind="text"
+        options={task.options}
+        answer={task.answer}
+        render={(o) => <span className="read option-text">{o}</span>}
+        onPick={(o, ok) => {
+          void audio.speak(o);
+          onAnswer(ok);
+        }}
+        revealed={revealed}
+        locked={locked}
+        eliminated={eliminated}
+      />
+      <div className="task-tools">
+        <HintButton
+          onClick={() => {
+            onHint();
+            eliminate();
+          }}
+          disabled={locked || revealed}
+        />
+      </div>
+    </div>
+  );
+}
+
 // ---------- najdi všechna slova ----------
 
 /** České tvary: 1 slovo, 2–4 slova, 5+ slov. */
@@ -737,5 +892,11 @@ export function TaskView(props: TaskProps<Task>) {
       return <PetMistake {...props} task={task} />;
     case "word-hunt":
       return <WordHunt {...props} task={task} />;
+    case "sentence-truth":
+      return <SentenceTruth {...props} task={task} />;
+    case "read-do":
+      return <ReadDo {...props} task={task} />;
+    case "rhyme":
+      return <Rhyme {...props} task={task} />;
   }
 }

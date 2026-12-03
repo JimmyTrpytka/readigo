@@ -12,7 +12,7 @@ import { Shop } from "../ui/screens/Shop";
 import { Welcome } from "../ui/screens/Welcome";
 import { PetSvg } from "../ui/pet/PetSvg";
 import { getMethod } from "../domain/methods";
-import { bonusNodeState, bonusWorld, isNodeUnlocked } from "../domain/progress/progression";
+import { bonusNodeState, bonusWorld, canPlayNode } from "../domain/progress/progression";
 import { useRoute } from "./router";
 import { AppProvider, useApp } from "./store";
 
@@ -70,7 +70,7 @@ function Routes() {
       const bonus = a ? bonusWorld(method, a) : null;
       const allowed =
         a === "custom" ||
-        (bonus ? bonusNodeState(active, method, bonus, Number(b ?? 0)) !== "locked" : wi >= 0 && isNodeUnlocked(active, method, wi, Number(b ?? 0)));
+        (bonus ? bonusNodeState(active, method, bonus, Number(b ?? 0)) !== "locked" : wi >= 0 && canPlayNode(active, method, wi, Number(b ?? 0)));
       if (!allowed) return <MapScreen />;
       return <MissionScreen key={`${a}/${b}`} worldId={a ?? "letters"} node={Number(b ?? 0)} />;
     }

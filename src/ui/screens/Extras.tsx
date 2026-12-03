@@ -7,7 +7,7 @@ import { rewardConfigFor } from "../../domain/economy/types";
 import { credit } from "../../domain/economy/rewards";
 import { createRng, shuffle } from "../../domain/util/random";
 import { useT } from "../../i18n";
-import { BackButton, CoinPill, Confetti, Feedback, fontClass, Picture, SpeakButton } from "../common";
+import { BackButton, CoinPill, Confetti, Feedback, fontClass, Picture, SpeakButton, Sticker } from "../common";
 import { IconBook, IconCheck, IconLock, IconStar } from "../icons";
 import { PetSvg } from "../pet/PetSvg";
 
@@ -28,6 +28,20 @@ export function Album() {
           <span className="pill">{t("album.count", { n: count, total: words.length })}</span>
         </div>
         {count === 0 && <p className="card">{t("album.empty")}</p>}
+        <section className="card stack" aria-label={t("album.stickers")} data-testid="stickers">
+          <h2>
+            {t("album.stickers")}{" "}
+            <small className="pill">
+              {Object.keys(profile.stickers ?? {}).filter((id) => pack.hunts.some((h) => h.id === id)).length}/{pack.hunts.length}
+            </small>
+          </h2>
+          <p className="hint">{t("album.stickersHint")}</p>
+          <div className="sticker-grid">
+            {pack.hunts.map((h) => (
+              <Sticker key={h.id} id={h.id} locked={profile.stickers?.[h.id] === undefined} />
+            ))}
+          </div>
+        </section>
         <div className="album-grid">
           {words.map((w) => {
             const card = profile.album[w.id];

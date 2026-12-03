@@ -39,7 +39,7 @@ export interface MissionRequest {
   levelShift?: number;
 }
 
-type ItemCategory = "word" | "letter" | "sentence" | "story" | "hunt";
+type ItemCategory = "word" | "letter" | "sentence" | "story" | "hunt" | "truth" | "do" | "rhyme";
 
 const CATEGORY: Record<TaskType, ItemCategory> = {
   "syllable-build": "word",
@@ -55,6 +55,9 @@ const CATEGORY: Record<TaskType, ItemCategory> = {
   "sentence-order": "sentence",
   "story-question": "story",
   "word-hunt": "hunt",
+  "sentence-truth": "truth",
+  "read-do": "do",
+  rhyme: "rhyme",
 };
 
 const INSTRUCTION: Record<TaskType, string> = {
@@ -71,6 +74,9 @@ const INSTRUCTION: Record<TaskType, string> = {
   "sentence-order": "instr.sentence_order",
   "story-question": "instr.story_question",
   "word-hunt": "instr.word_hunt_topic",
+  "sentence-truth": "instr.sentence_truth",
+  "read-do": "instr.read_do",
+  rhyme: "instr.rhyme",
 };
 
 /** Střídání pozice slova v rámci jedné mise (kontext = jedna mise). */
@@ -472,6 +478,94 @@ function buildHuntTask(set: HuntSet, ctx: GenContext, world: WorldConfig, level:
   };
 }
 
+// ---------- je to pravda? ----------
+
+interface TruthEntry extends Schedulable {
+  text: string;
+  image: string;
+  truth: boolean;
+}
+
+/** Výroky: autorské + nejlehčí „To je pes.“ z vět úrovně 1–2 (obrázek sedí / nesedí). */
+function truthPool(ctx: GenContext): TruthEntry[] {
+  const authored = ctx.pack.truths.map((t) => ({ key: `truth:${t.id}`, level: t.level, topics: [], text: t.text, image: t.image, truth: t.truth }));
+  const derived = ctx.pack.sentences
+    .filter((s) => s.level <= 2 && s.pictureVariants?.end && s.distractorImages.length)
+    .flatMap((s) => [
+      { key: `truth:${s.id}+`, level: s.level, topics: s.topics, text: s.pictureVariants!.end!, image: s.image, truth: true },
+      { key: `truth:${s.id}-`, level: s.level, topics: s.topics, text: s.pictureVariants!.end!, image: s.distractorImages[0]!, truth: false },
+    ]);
+  return [...authored, ...derived];
+}
+
+function buildTruthTask(e: TruthEntry, ctx: GenContext, world: WorldConfig): Task {
+  const cased = (t: string) => applyCase(t, world.textCase, getLanguage(ctx.pack.lang));
+  return {
+    id: tid("truth"),
+    type: "sentence-truth",
+    itemKey: e.key,
+    instructionKey: INSTRUCTION["sentence-truth"],
+    text: cased(e.text),
+    image: e.image,
+    options: ["ano", "ne"],
+    answer: e.truth ? "ano" : "ne",
+  };
+}
+
+// ---------- přečti a udělej ----------
+
+function buildReadDoTask(ctx: GenContext, world: WorldConfig): Task {
+  const set = ctx.pack.readDo;
+  const objects = shuffle(set.objects, ctx.rng).slice(0, 3);
+  const places = shuffle(set.places, ctx.rng).slice(0, 3);
+  const obj = objects[0]!;
+  const place = places[0]!;
+  const verb = pick(set.verbs, ctx.rng);
+  const cased = (t: string) => applyCase(t, world.textCase, getLanguage(ctx.pack.lang));
+  return {
+    id: tid("do"),
+    type: "read-do",
+    itemKey: `do:${obj.id}:${place.id}`,
+    instructionKey: INSTRUCTION["read-do"],
+    text: cased(`${verb} ${obj.acc} ${place.phrase}.`),
+    objects: shuffle(objects.map((o) => o.id), ctx.rng),
+    places: shuffle(places.map((p) => p.id), ctx.rng),
+    answer: { object: obj.id, place: place.id },
+  };
+}
+
+// ---------- rýmy ----------
+
+interface RhymeEntry extends Schedulable {
+  word: string;
+  group: string;
+}
+
+function rhymePool(ctx: GenContext): RhymeEntry[] {
+  return ctx.pack.rhymes.flatMap((g) => g.words.map((w) => ({ key: `rhyme:${w}`, level: g.level, topics: [], word: w, group: g.id })));
+}
+
+function buildRhymeTask(e: RhymeEntry, ctx: GenContext, world: WorldConfig): Task {
+  const cased = (t: string) => applyCase(t, world.textCase, getLanguage(ctx.pack.lang));
+  const group = ctx.pack.rhymes.find((g) => g.id === e.group)!;
+  const answer = pick(group.words.filter((w) => w !== e.word), ctx.rng);
+  const others = shuffle(
+    ctx.pack.rhymes.filter((g) => g.id !== e.group).flatMap((g) => g.words),
+    ctx.rng,
+  ).slice(0, 2);
+  const image = ctx.pack.words.find((w) => w.text === e.word)?.image;
+  return {
+    id: tid("rhyme"),
+    type: "rhyme",
+    itemKey: e.key,
+    instructionKey: INSTRUCTION.rhyme,
+    word: cased(e.word),
+    image,
+    options: shuffle([answer, ...others], ctx.rng).map(cased),
+    answer: cased(answer),
+  };
+}
+
 // ---------- plan ----------
 
 /** Vybere typy úloh pro sloty – vážený výběr bez tří stejných za sebou. */
@@ -533,6 +627,8 @@ export function generateMission(req: MissionRequest, ctx: GenContext): MissionPl
     sentence: sched(sentencePool(ctx), byCategory.get("sentence") ?? 0),
     story: sched(questionPool(ctx), byCategory.get("story") ?? 0),
     hunt: huntQueue(ctx, world, nodeIndex, level, byCategory.get("hunt") ?? 0),
+    truth: sched(truthPool(ctx), byCategory.get("truth") ?? 0),
+    rhyme: sched(rhymePool(ctx), byCategory.get("rhyme") ?? 0),
   };
   const lettersAvailable = letterPool(ctx, nodeIndex).map((e) => e.letter);
 
@@ -549,6 +645,14 @@ export function generateMission(req: MissionRequest, ctx: GenContext): MissionPl
     } else if (cat === "sentence") {
       const e = queues.sentence.shift();
       if (e) task = buildSentenceTask(type, e.sentence, ctx, world);
+    } else if (cat === "truth") {
+      const e = queues.truth.shift();
+      if (e) task = buildTruthTask(e, ctx, world);
+    } else if (cat === "rhyme") {
+      const e = queues.rhyme.shift();
+      if (e) task = buildRhymeTask(e, ctx, world);
+    } else if (cat === "do") {
+      task = buildReadDoTask(ctx, world);
     } else if (cat === "hunt") {
       const h = queues.hunt.shift();
       if (h) task = buildHuntTask(h, ctx, world, level);

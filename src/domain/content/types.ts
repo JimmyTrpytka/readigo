@@ -159,6 +159,30 @@ export interface HuntSet {
   others?: string[];
 }
 
+/** „Je to pravda?“ – výrok k obrázku. */
+export interface TruthStatement {
+  id: string;
+  text: string;
+  /** O kom/čem věta je (id z WORD_ART). */
+  image: string;
+  truth: boolean;
+  level: Level;
+}
+
+/** „Přečti a udělej“ – věci a místa v pokojíku (id z ITEM_ART). */
+export interface ReadDoSet {
+  verbs: string[];
+  objects: { id: string; acc: string }[];
+  places: { id: string; phrase: string }[];
+}
+
+/** Skupina slov, která se navzájem rýmují (jen skutečná slova). */
+export interface RhymeGroup {
+  id: string;
+  level: Level;
+  words: string[];
+}
+
 export interface ContentPack {
   id: string;
   lang: TeachingLang;
@@ -170,6 +194,9 @@ export interface ContentPack {
   chapters: StoryChapter[];
   readAloud: ReadAloudText[];
   hunts: HuntSet[];
+  truths: TruthStatement[];
+  readDo: ReadDoSet;
+  rhymes: RhymeGroup[];
   /** Spoken instructions keyed by audio key, in the teaching language. */
   instructions: Record<string, string>;
 }
