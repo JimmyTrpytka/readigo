@@ -638,6 +638,8 @@
 /* na širokém displeji (iPad na šířku) sedí parťák vedle karty, ne pod ní */
 @media (min-width: 1100px) {
   .mission {
+    /* na iPadu na šířku má parťák vlastní, větší pruh vlevo */
+    --buddy: clamp(200px, 22vw, 270px);
     padding-bottom: calc(24px + var(--safe-bottom));
     /* parťák má vlastní pruh vlevo, karta s úlohou ho nepřekrývá */
     padding-left: calc(var(--buddy) + 28px + var(--safe-left));
@@ -2007,4 +2009,60 @@
 .sticker.locked {
   filter: grayscale(1) opacity(0.35);
   border-style: dotted;
+}
+
+/* parťák: druhý řádek bubliny (vlastní poznámka) a společná energie */
+.buddy-say {
+  display: block;
+}
+.buddy-note {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.buddy-energy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 2px;
+  pointer-events: none;
+}
+.buddy-energy i {
+  font-style: normal;
+  font-size: clamp(14px, 1.6vw, 20px);
+  line-height: 1;
+  color: rgba(43, 35, 64, 0.18);
+  transition: color 0.3s, transform 0.3s;
+}
+.buddy-energy i.on {
+  color: #ff6f8a;
+  transform: scale(1.15);
+}
+.buddy-full .buddy-energy i.on {
+  animation: twinkle 1.2s ease-in-out infinite;
+}
+.result-bye {
+  position: relative;
+  background: #fff;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-weight: 700;
+  margin-bottom: -6px;
+}
+@media (min-width: 1100px) {
+  /* bublina nad zvířátkem ve vlastním pruhu – nezakrývá úlohu */
+  .buddy-bubble {
+    left: 0;
+    bottom: calc(100% + 10px);
+    max-width: var(--buddy);
+    width: var(--buddy);
+  }
+  .buddy-bubble::after {
+    left: 50%;
+    margin-left: -8px;
+  }
 }

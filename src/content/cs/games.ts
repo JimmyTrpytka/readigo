@@ -91,3 +91,38 @@ export const CS_RHYMES: RhymeGroup[] = [
   { id: "r-ad", level: 3, words: ["had", "sad", "hrad"] },
   { id: "r-ic", level: 3, words: ["míč", "klíč"] },
 ];
+
+/**
+ * Poznámky zvířátka k tématu úlohy (podle slova / obrázku). Zobrazí se jen
+ * malým písmem v bublině po správné odpovědi – nic neprozrazují předem.
+ * Bez rodu (zvířátko může být kluk i holka).
+ */
+export const CS_PET_COMMENTS: Record<string, string> = {
+  lev: "Lev je odvážný jako ty!",
+  pes: "Pejsci jsou nejlepší kamarádi.",
+  kocka: "Kočky rády spinkají na sluníčku.",
+  sova: "Sovy v noci nespí. To je zvláštní!",
+  drak: "Draci se mě nebojí a já jich taky ne!",
+  raketa: "Raketa letí až ke hvězdám!",
+  mic: "Míč! Zahrajeme si potom?",
+  banan: "Banány mi moc chutnají.",
+  koza: "Koza dělá mééé!",
+  ryba: "Ryby umějí dýchat pod vodou.",
+  kolo: "Na kole se jezdí skvěle!",
+  auto: "Brm brm, auto jede!",
+  vlak: "Šiši šiši, vlak jede!",
+  dum: "Doma je nejlíp.",
+  hvezda: "Hvězdy v noci krásně svítí.",
+  mesic: "Měsíc mi v noci svítí do okýnka.",
+  zirafa: "Žirafa má nejdelší krk ze všech!",
+  dinosaurus: "Dinosauři byli obrovští!",
+  motyl: "Motýli jsou tak barevní!",
+  vila: "Víla umí kouzlit!",
+  koruna: "Koruna se třpytí!",
+  hora: "Z hory je krásný výhled.",
+  les: "V lese to krásně voní.",
+  lama: "Lama má hebkou srst.",
+  konik: "Koník rád běhá po louce.",
+  vosa: "Pozor, vosa bzučí!",
+  bota: "Bota je na nohu, ne na hlavu!",
+};

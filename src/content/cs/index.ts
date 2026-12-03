@@ -1,4 +1,4 @@
-import { CS_READ_DO, CS_RHYMES, CS_TRUTHS } from "./games";
+import { CS_PET_COMMENTS, CS_READ_DO, CS_RHYMES, CS_TRUTHS } from "./games";
 import { CS_HUNTS } from "./hunts";
 import type { ContentPack } from "../../domain/content/types";
 import { CS_LETTERS } from "./letters";
@@ -59,5 +59,6 @@ export const CS_PACK: ContentPack = {
   truths: CS_TRUTHS,
   readDo: CS_READ_DO,
   rhymes: CS_RHYMES,
+  petComments: CS_PET_COMMENTS,
   instructions: CS_INSTRUCTIONS,
 };

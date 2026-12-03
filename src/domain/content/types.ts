@@ -197,6 +197,8 @@ export interface ContentPack {
   truths: TruthStatement[];
   readDo: ReadDoSet;
   rhymes: RhymeGroup[];
+  /** Poznámky zvířátka k tématům (id slova/obrázku → věta). */
+  petComments: Record<string, string>;
   /** Spoken instructions keyed by audio key, in the teaching language. */
   instructions: Record<string, string>;
 }

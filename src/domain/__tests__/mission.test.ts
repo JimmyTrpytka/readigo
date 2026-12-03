@@ -134,6 +134,14 @@ function assertSolvable(t: Task) {
     case "pet-mistake":
       if (!t.petCorrect) expect(t.fixOptions.map(lower)).toContain(lower(t.text));
       break;
+    case "rhyme": {
+      // každá špatná možnost z jiné skupiny rýmů
+      const groupOf = (w: string) => CS_PACK.rhymes.find((g) => g.words.some((x) => x.toLocaleLowerCase("cs") === w.toLocaleLowerCase("cs")))?.id;
+      const wrong = t.options.filter((o) => o !== t.answer).map(groupOf);
+      expect(new Set(wrong).size).toBe(wrong.length);
+      expect(groupOf(t.answer)).toBe(groupOf(t.word));
+      break;
+    }
     case "read-do":
       expect(t.objects).toContain(t.answer.object);
       expect(t.places).toContain(t.answer.place);

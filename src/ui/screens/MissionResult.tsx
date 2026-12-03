@@ -50,6 +50,9 @@ export function MissionResult({ outcome, run, worldId }: { outcome: MissionOutco
       <Confetti />
       <div className="container narrow stack center-col">
         <h1 className="title center">{run.plan.isBig ? t("result.bigTitle") : t("result.title")}</h1>
+        <div className="result-bye" data-testid="result-bye">
+          {t("result.bye")}
+        </div>
         <PetSvg
           species={pet.species}
           color={pet.color}

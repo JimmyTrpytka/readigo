@@ -549,10 +549,13 @@ function buildRhymeTask(e: RhymeEntry, ctx: GenContext, world: WorldConfig): Tas
   const cased = (t: string) => applyCase(t, world.textCase, getLanguage(ctx.pack.lang));
   const group = ctx.pack.rhymes.find((g) => g.id === e.group)!;
   const answer = pick(group.words.filter((w) => w !== e.word), ctx.rng);
+  // špatné možnosti z různých skupin, ať se nerýmují ani mezi sebou
   const others = shuffle(
-    ctx.pack.rhymes.filter((g) => g.id !== e.group).flatMap((g) => g.words),
+    ctx.pack.rhymes.filter((g) => g.id !== e.group),
     ctx.rng,
-  ).slice(0, 2);
+  )
+    .slice(0, 2)
+    .map((g) => pick(g.words, ctx.rng));
   const image = ctx.pack.words.find((w) => w.text === e.word)?.image;
   return {
     id: tid("rhyme"),

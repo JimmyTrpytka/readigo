@@ -58,7 +58,12 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
   const [startedAt] = useState(() => Date.now());
   const [locked, setLocked] = useState(false);
   // parťák: poslední událost + pořadové číslo (spouští novou reakci), série správných odpovědí
-  const [buddy, setBuddy] = useState<{ event: BuddyEvent; id: number }>({ event: { kind: "start" }, id: 1 });
+  const [buddy, setBuddy] = useState<{ event: BuddyEvent; id: number }>({
+    event: { kind: "start", childName: profile.nickname },
+    id: 1,
+  });
+  // dítě dlouho přemýšlí → zvířátko přemýšlí s ním
+  const [thinking, setThinking] = useState(false);
   const streak = useRef(0);
   const lastPraise = useRef<string | null>(null);
   const cheer = useCallback((event: BuddyEvent) => setBuddy((b) => ({ event, id: b.id + 1 })), []);
@@ -74,6 +79,21 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
   const voiceReady = audio.getVoiceStatus() === "ready" || (!!task && audio.hasRecording(task.instructionKey));
 
   // pokyn se přečte nahlas při každé nové úloze (dítě ještě nemusí umět číst)
+  // povídání mezi úlohami (každá třetí úloha) + přemýšlení s dítětem
+  useEffect(() => {
+    if (!task) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reakce na novou úlohu (externí běh mise)
+    setThinking(false);
+    const left = run.plan.tasks.length - run.index;
+    if (run.index > 0 && run.index % 3 === 0 && left > 0) {
+      cheer({ kind: "chat", text: left <= 3 ? t("buddy.chat.left", { n: left, ulohy: left === 1 ? "úloha" : left <= 4 ? "úlohy" : "úloh" }) : t(`buddy.chat.${(run.index / 3) % 3}` as UiKey) });
+    }
+    const h = window.setTimeout(() => setThinking(true), 9000);
+    return () => window.clearTimeout(h);
+    // jen při změně úlohy
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [task?.id]);
+
   const instrTimer = useRef<number | null>(null);
   useEffect(() => {
     if (!task) return;
@@ -111,7 +131,16 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
         lastPraise.current = key;
         void audio.say(key);
         streak.current += 1;
-        cheer({ kind: "correct", streak: streak.current, text: pack.instructions[key] });
+        // poznámka zvířátka k tématu (občas, ať to neomrzí) a společná oslava na konci
+        const topic = topicOf(run.plan.tasks[run.index]);
+        const comment = topic ? pack.petComments[topic] : undefined;
+        cheer({
+          kind: "correct",
+          streak: streak.current,
+          text: pack.instructions[key],
+          note: comment && Math.random() < 0.5 ? comment : undefined,
+          full: isFinished(res.run),
+        });
         // další úloha až po dohrání pochvaly (min. 1,3 s na radost, max. ~3 s navíc)
         const minWait = new Promise((r) => window.setTimeout(r, 1300));
         void minWait
@@ -202,6 +231,8 @@ export function MissionScreen({ worldId, node }: { worldId: string; node: number
         pet={pet}
         event={buddy.event}
         eventId={buddy.id}
+        energy={{ done: run.results.length, total: run.plan.tasks.length }}
+        thinking={thinking && !locked}
         onTap={() => {
           audio.effect("pop");
           cheer({ kind: "tap" });
@@ -239,6 +270,15 @@ function CaseToggle({ font, onChange }: { font: FontChoice; onChange: (f: FontCh
       {CASE_LABEL[font]}
     </button>
   );
+}
+
+/** Téma úlohy pro poznámku zvířátka (id slova nebo obrázku). */
+function topicOf(task: Task | undefined): string | undefined {
+  if (!task) return undefined;
+  if ("wordId" in task) return task.wordId;
+  if ("image" in task && typeof task.image === "string") return task.image;
+  if (task.type === "sentence-picture") return task.answer;
+  return undefined;
 }
 
 function instructionText(key: string, instr: Record<string, string>, petName: string) {
